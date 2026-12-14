@@ -1318,85 +1318,7 @@ textarea:focus-visible {
   min-height: 44px;
 }
 
-/* ==========================================================================
-   10. SITE FOOTER
-   ========================================================================== */
-.site-footer {
-  background-color: #f8fafc;
-  color: #334155;
-  padding: 3.5rem 0 2rem;
-  border-top: 1px solid #e2e8f0;
-}
-
-.footer-inner-wrapper {
-  max-width: var(--max-width-site);
-  margin: 0 auto;
-  padding: 0 var(--section-pad-x);
-}
-
-.footer-main-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid #e2e8f0;
-  flex-wrap: wrap;
-  gap: 2rem;
-}
-
-.footer-links-nav {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.footer-links-nav a {
-  font-size: 0.85rem;
-  color: #64748b;
-  transition: color var(--trans-fast);
-}
-
-.footer-links-nav a:hover {
-  color: #0f172a;
-}
-
-.footer-social-icons {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.footer-social-icons a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  color: #475569;
-  transition: all var(--trans-fast);
-}
-
-.footer-social-icons a:hover {
-  background-color: var(--gold-primary);
-  color: #ffffff;
-  border-color: var(--gold-primary);
-  transform: translateY(-2px);
-}
-
-.footer-copyright-strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 1.5rem;
-  font-size: 0.78rem;
-  color: #64748b;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
+/* 10. SITE FOOTER: see the "Site footer" section of app.css */
 
 /* ==========================================================================
    MODAL DIALOGS
@@ -3286,10 +3208,6 @@ textarea:focus-visible {
   }
   .form-dual-inputs {
     grid-template-columns: 1fr;
-  }
-  .footer-main-row {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .about-narrative-col,
   .form-container-card,
