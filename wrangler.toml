@@ -1,0 +1,22 @@
+# Cloudflare Pages project configuration (see DEPLOY_CLOUDFLARE.md)
+name = "pvsrv"
+compatibility_date = "2025-09-01"
+pages_build_output_dir = "dist"
+
+[vars]
+# Public address used in sitemap.xml, canonical links and email alerts
+SITE_URL = "https://pvsrv.pages.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pvsrv-db"
+database_id = "00000000-0000-0000-0000-000000000000"   # replace with the id from `wrangler d1 create pvsrv-db`
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "pvsrv-media"
+
+# Secrets (set with `npx wrangler pages secret put <NAME>`, never in this file):
+#   ADMIN_EMAIL, ADMIN_PASSWORD_HASH            required for the admin
+#   RESEND_API_KEY, NOTIFY_EMAIL, MAIL_FROM     optional email alerts for new enquiries

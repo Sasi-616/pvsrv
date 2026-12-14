@@ -13,3 +13,13 @@ test-results/
 Thumbs.db
 *.log
 
+
+# Cloudflare build output, local D1/R2 state and local secrets
+dist/
+.wrangler/
+.dev.vars
+
+# Local server build + data
+.local-build/
+.local-data/
+tests/.auth/

@@ -1,83 +1,105 @@
-// @ts-check
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
 
-test.describe('PVSRV Comprehensive Site Features Test Suite', () => {
+test.describe('Site pages', () => {
 
-  test('Home Page renders with title and executive portrait', async ({ page }) => {
+  test('Home page renders with title, portrait and database content', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
     await page.goto('/');
     await expect(page).toHaveTitle(/PVS Ravindra Varma/i);
     await expect(page.locator('.brand-logo').first()).toBeVisible();
     await expect(page.locator('.hero-main-title')).toBeVisible();
+    await expect(page.locator('.book-item').first()).toBeVisible();
+    await expect(page.locator('.blogs-grid-triad .blog-card')).toHaveCount(3);
+    await expect(page.locator('.videos-grid-triad .video-item')).toHaveCount(3);
+    expect(errors).toEqual([]);
   });
 
-  test('3D Flipbook Reader loads book stage and navigation controls', async ({ page }) => {
-    await page.goto('/pages/reader.html?book=people-before-process');
-    await expect(page).toHaveTitle(/3D Flipbook|Reader/i);
-
-    // Flipbook main stage wrapper must be present
-    const readerViewport = page.locator('#flipbookStage, .fb-stage-wrapper').first();
-    await expect(readerViewport).toBeVisible();
-
-    // Reader controls (dock next/prev buttons) should exist
-    const nextBtn = page.locator('#dockBtnNext, .fb-dock-btn').first();
-    await expect(nextBtn).toBeVisible();
+  test('Navigation menu opens sections and moves between pages without reloading', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => { /** @type {any} */ (window).__sameDocument = true; });
+    await page.locator('.nav-item.has-mega .nav-trigger', { hasText: 'Read' }).click();
+    await page.locator('.mega-panel a', { hasText: 'Children Stories' }).click();
+    await expect(page).toHaveURL(/\/stories\/children$/);
+    await expect(page.locator('h1')).toHaveText('Children Stories');
+    expect(await page.evaluate(() => /** @type {any} */ (window).__sameDocument)).toBe(true);
   });
 
-  test('Interactive Leadership Quiz loads questions and accepts selections', async ({ page }) => {
-    await page.goto('/pages/quiz.html');
-    await expect(page).toHaveTitle(/Quiz|Knowledge/i);
-
-    // Question container should be displayed
-    const questionCard = page.locator('#quizCardStage, .quiz-main-card').first();
-    await expect(questionCard).toBeVisible();
-
-    // Format selector buttons should be present
-    const formatBtn = page.locator('.quiz-format-btn').first();
-    await expect(formatBtn).toBeVisible();
-    await formatBtn.click();
+  test('3D reader shows the book, turns pages and jumps with the slider', async ({ page }) => {
+    await page.goto('/read/people-before-process');
+    await expect(page).toHaveTitle(/People Before Process/);
+    await expect(page.locator('#topBookTitle')).toHaveText('People Before Process');
+    await expect(page.locator('#fbPageIndicator')).toContainText('Cover');
+    await page.locator('#dockBtnNext').click();
+    await expect(page.locator('#fbPageIndicator')).toContainText('Spread: Pages 2');
+    await expect(page.locator('#flipbookStage .fb-page-body h2').first()).not.toBeEmpty();
+    await page.keyboard.press('End');
+    await expect(page.locator('#fbPageIndicator')).toContainText('Back Cover');
+    await page.locator('#bookSelector').selectOption('leadership-habit');
+    await expect(page).toHaveURL(/\/read\/leadership-habit$/);
+    await expect(page.locator('#topBookTitle')).toHaveText('The Leadership Habit');
   });
 
-  test('Contact Page submits inquiry form successfully and displays confirmation', async ({ page }) => {
-    await page.goto('/pages/contact.html');
-    await expect(page).toHaveTitle(/Connect|Consult|Contact/i);
-
-    const contactForm = page.locator('#contactForm');
-    await expect(contactForm).toBeVisible();
-
+  test('Contact page submits an enquiry and shows the confirmation', async ({ page }) => {
+    await page.goto('/contact');
+    await expect(page).toHaveTitle(/Contact/i);
     await page.locator('#contactFullName').fill('Dr. Anita Desai');
-    await page.locator('#contactEmail').fill('anita.desai@globalhealth.org');
+    await page.locator('#contactEmail').fill('anita.desai@example.org');
     await page.locator('#contactPhone').fill('+91 98490 54321');
     await page.locator('#contactOrg').fill('Global Health Innovations');
     await page.locator('#contactDesignation').fill('VP Human Resources');
     await page.locator('#contactPurpose').selectOption('advisory');
-    await page.locator('#contactMessage').fill('Requesting advisory workshop on executive psychological safety.');
-
+    await page.locator('#contactMessage').fill('Requesting an advisory workshop on psychological safety.');
     await page.locator('#contactForm button[type="submit"]').click();
-
-    // Verify confirmation message appears
-    await expect(page.locator('#contactFormSuccess')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('#contactFormSuccess')).toContainText('Inquiry Received');
   });
 
-  test('Homepage books carousel links directly to 3D Flipbook Reader', async ({ page }) => {
-    await page.goto('/');
-
-    const firstBookLink = page.locator('.book-item a.btn').first();
-    await expect(firstBookLink).toBeVisible();
-
-    const href = await firstBookLink.getAttribute('href');
-    expect(href).toContain('reader.html?book=');
-
-    // Click link and verify navigation to 3D Reader
-    await firstBookLink.click();
-    await expect(page).toHaveURL(/reader\.html\?book=/);
-    await expect(page.locator('#flipbookStage')).toBeVisible();
+  test('Books page lists the catalogue and filters by category', async ({ page }) => {
+    await page.goto('/books');
+    await expect(page.locator('.book-flagship-title')).toBeVisible();
+    expect(await page.locator('.books-detailed-grid .book-full-card').count()).toBeGreaterThanOrEqual(4);
+    await page.goto('/books?c=upcoming');
+    await expect(page.locator('h1')).toHaveText('Upcoming Books');
+    await expect(page.locator('.ia-empty')).toBeVisible();
   });
 
-  test('About Page renders executive timeline and pillars', async ({ page }) => {
-    await page.goto('/pages/about.html');
+  test('About page shows the profile and the seven pillars', async ({ page }) => {
+    await page.goto('/about#pillar-3');
     await expect(page).toHaveTitle(/About/i);
-    await expect(page.locator('.page-hero-banner, .about-detailed-section').first()).toBeVisible();
+    await expect(page.locator('.pillar-card-box')).toHaveCount(7);
+    await expect(page.locator('#pillar-3')).toBeInViewport();
   });
 
+  test('Blogs listing searches, filters and keeps its state in the address', async ({ page }) => {
+    await page.goto('/blogs');
+    await expect(page.locator('#blogCategories .ia-cat-card')).toHaveCount(8);
+    const search = page.locator('#archive .ia-search-input');
+    await search.fill('resilient');
+    await expect(page).toHaveURL(/q=resilient/);
+    await expect(page.locator('#archive .blog-archive-card')).toHaveCount(1);
+    await search.fill('zzzz-no-match');
+    await expect(page.locator('#archive .ia-empty')).toContainText('No matches');
+  });
+
+  test('Unknown pages show "not found", and missing items return 404 to search engines', async ({ page, request }) => {
+    await page.goto('/no-such-section');
+    await expect(page.locator('[data-testid="not-found"]')).toBeVisible();
+    const res = await request.get('/stories/children/no-such-story');
+    expect(res.status()).toBe(404);
+  });
+
+  test('Old page addresses forward to the new ones', async ({ page }) => {
+    await page.goto('/pages/about.html');
+    await expect(page).toHaveURL(/\/about$/);
+    await page.goto('/admin/cms.html');
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+
+  test('Sitemap lists the app addresses', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('/stories/children</loc>');
+    expect(xml).toContain('/books/people-before-process</loc>');
+    expect(xml).toContain('/blogs/parenting/parenting-resilience</loc>');
+    expect(xml).not.toContain('.html');
+  });
 });
