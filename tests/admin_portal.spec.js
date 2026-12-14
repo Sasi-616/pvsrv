@@ -64,7 +64,7 @@ test.describe('Admin studio', () => {
     await expect(page.locator('.nav-badge-count[data-count="quiz"]')).not.toHaveText('0');
 
     for (const tab of ['posts', 'books', 'quiz', 'import', 'media', 'inbox', 'subscribers', 'settings']) {
-      await page.locator(`.nav-menu-link[data-tab="${tab}"]`).click();
+      await page.locator(`.st-nav-link[data-tab="${tab}"]`).click();
       await expect(page.locator(`#panel-${tab}`)).toBeVisible();
     }
     expect(errors).toEqual([]);

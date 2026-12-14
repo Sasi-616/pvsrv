@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { urls } from '../../shared/registry.js';
 import { api, useAdmin, useStudio, PanelHeader, StatusBadge, EmptyRow, UploadField, CONTENT_SECTIONS, sectionTitle, categoryTitle, today } from './lib.jsx';
 import { fmtDate, slugify } from '../lib/format.js';
+import { IconPen, IconTrash, IconExternal } from './icons.jsx';
 
 export default function Posts() {
   const { toast, refreshStatus } = useStudio();
@@ -54,9 +55,9 @@ export default function Posts() {
                   <td><StatusBadge status={p.status} />{p.featured && <> <span className="badge-category">Featured</span></>}</td>
                   <td>{fmtDate(p.date, true)}</td>
                   <td><div className="table-actions ta-end">
-                    <Link className="btn-tbl-action edit" to={`/admin/posts/${p.id}`} title="Edit" aria-label={`Edit ${p.title}`} data-edit-post={p.id}>✎</Link>
-                    <a className="btn-tbl-action" href={urls.item(p.section, p.category, p.slug)} target="_blank" rel="noopener" title="View on website" aria-label={`View ${p.title}`}>↗</a>
-                    <button type="button" className="btn-tbl-action delete" title="Delete" aria-label={`Delete ${p.title}`} onClick={() => remove(p)}>🗑</button>
+                    <Link className="btn-tbl-action edit" to={`/admin/posts/${p.id}`} title="Edit" aria-label={`Edit ${p.title}`} data-edit-post={p.id}><IconPen size={16} /></Link>
+                    <a className="btn-tbl-action" href={urls.item(p.section, p.category, p.slug)} target="_blank" rel="noopener" title="View on website" aria-label={`View ${p.title}`}><IconExternal size={16} /></a>
+                    <button type="button" className="btn-tbl-action delete" title="Delete" aria-label={`Delete ${p.title}`} onClick={() => remove(p)}><IconTrash size={16} /></button>
                   </div></td>
                 </tr>
               ))}

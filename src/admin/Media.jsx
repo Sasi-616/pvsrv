@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useAdmin, useStudio, PanelHeader, uploadAny } from './lib.jsx';
 import { fmtSize } from '../lib/format.js';
+import { IconTrash } from './icons.jsx';
 
 export default function Media() {
   const { toast, refreshStatus } = useStudio();
@@ -77,7 +78,7 @@ export default function Media() {
               <div className="studio-media-actions">
                 <button type="button" className="btn-action-secondary studio-small-btn" onClick={() => copy(m.url)}>Copy link</button>
                 <a className="btn-action-secondary studio-small-btn" href={m.url} target="_blank" rel="noopener">Open</a>
-                <button type="button" className="btn-tbl-action delete" data-delete-media={m.id} aria-label={`Delete ${m.title}`} onClick={() => remove(m)}>🗑</button>
+                <button type="button" className="btn-tbl-action delete" data-delete-media={m.id} aria-label={`Delete ${m.title}`} onClick={() => remove(m)}><IconTrash size={16} /></button>
               </div>
             </div>
           </div>

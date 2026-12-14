@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api, useAdmin, useStudio, PanelHeader, StatusBadge, EmptyRow, StudioDialog, QUIZ_TOPICS, topicTitle } from './lib.jsx';
+import { IconPen, IconTrash, IconClose } from './icons.jsx';
 
 const LETTER = i => String.fromCharCode(65 + i);
 
@@ -52,7 +54,7 @@ function QuestionForm({ question, format, defaultCategory, topics, onDone, onCan
               <input type="radio" name="correct" aria-label={`Option ${LETTER(i)} is correct`} checked={correct === i} onChange={() => setCorrect(i)} />
               <input className="admin-input quiz-option-input" placeholder={`Option ${LETTER(i)}`} aria-label={`Option ${LETTER(i)}`} value={o}
                 onChange={e => setOptions(list => list.map((x, j) => (j === i ? e.target.value : x)))} />
-              <button type="button" className="btn-tbl-action delete" aria-label="Remove option" onClick={() => removeOption(i)}>×</button>
+              <button type="button" className="btn-tbl-action delete" aria-label="Remove option" onClick={() => removeOption(i)}><IconClose size={16} /></button>
             </div>
           ))}
           <button type="button" className="btn-action-secondary studio-small-btn studio-gap-bottom" disabled={options.length >= 6} onClick={() => setOptions(o => [...o, ''])}>+ Add option</button>
@@ -85,6 +87,12 @@ export default function QuizAdmin() {
   const [filter, setFilter] = useState({ q: '', cat: 'all', fmt: 'all', st: 'all' });
   const [picked, setPicked] = useState(new Set());
   const [dialog, setDialog] = useState(null); // { format } or { question }
+  const [params, setParams] = useSearchParams();
+  // /admin/quiz?new=mcq or ?new=qa (from the studio's New menu) opens the add-question form
+  useEffect(() => {
+    const n = params.get('new');
+    if (n) { setDialog({ format: n === 'qa' ? 'qa' : 'options' }); setParams({}, { replace: true }); }
+  }, [params, setParams]);
   const all = data?.questions || [];
   const topics = useMemo(() => [...new Set(QUIZ_TOPICS.map(t => t.id).concat(all.map(q => q.category)))].sort(), [all]);
   const rows = useMemo(() => all.filter(x =>
@@ -143,8 +151,8 @@ export default function QuizAdmin() {
                   <td><span className="badge-category">{topicTitle(x.category)}</span></td>
                   <td><StatusBadge status={x.status} /></td>
                   <td><div className="table-actions ta-end">
-                    <button type="button" className="btn-tbl-action edit" aria-label="Edit question" onClick={() => setDialog({ question: x })}>✎</button>
-                    <button type="button" className="btn-tbl-action delete" aria-label="Delete question" onClick={() => del([x.id])}>🗑</button>
+                    <button type="button" className="btn-tbl-action edit" aria-label="Edit question" onClick={() => setDialog({ question: x })}><IconPen size={16} /></button>
+                    <button type="button" className="btn-tbl-action delete" aria-label="Delete question" onClick={() => del([x.id])}><IconTrash size={16} /></button>
                   </div></td>
                 </tr>
               ))}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, StudioContext } from './lib.jsx';
 import Dashboard from './Dashboard.jsx';
@@ -9,13 +9,77 @@ import BulkImport from './BulkImport.jsx';
 import Media from './Media.jsx';
 import { Inbox, Subscribers } from './Audience.jsx';
 import Settings from './Settings.jsx';
+import {
+  IconHome, IconPen, IconBook, IconQuiz, IconUpload, IconImage, IconInbox, IconUsers, IconSettings,
+  IconPlus, IconExternal, IconLogout, IconMenu, IconClose, IconChevron
+} from './icons.jsx';
 import '../styles/admin.css';
+import '../styles/studio.css';
 
+// [path, label, count key, icon]
 const NAV = [
-  ['Overview', [['', 'Dashboard', null]]],
-  ['Publishing', [['posts', 'Stories & Articles', 'content_items'], ['books', 'Books', 'books'], ['quiz', 'Quizzes', 'quiz_questions'], ['import', 'Bulk Upload', null], ['media', 'Images & PDFs', 'media']]],
-  ['Audience', [['inbox', 'Enquiries', 'newInquiries'], ['subscribers', 'Subscribers', 'subscribers'], ['settings', 'Backup & Settings', null]]]
+  ['Overview', [['', 'Dashboard', null, IconHome]]],
+  ['Publishing', [
+    ['posts', 'Stories & Articles', 'content_items', IconPen],
+    ['books', 'Books', 'books', IconBook],
+    ['quiz', 'Quizzes', 'quiz_questions', IconQuiz],
+    ['import', 'Bulk Upload', null, IconUpload],
+    ['media', 'Images & PDFs', 'media', IconImage]
+  ]],
+  ['Audience', [
+    ['inbox', 'Enquiries', 'newInquiries', IconInbox],
+    ['subscribers', 'Subscribers', 'subscribers', IconUsers],
+    ['settings', 'Backup & Settings', null, IconSettings]
+  ]]
 ];
+
+const TITLES = {
+  '': 'Dashboard', posts: 'Stories & Articles', books: 'Books', quiz: 'Quizzes', import: 'Bulk Upload',
+  media: 'Images & PDFs', inbox: 'Enquiries', subscribers: 'Subscribers', settings: 'Backup & Settings'
+};
+
+const NEW_ITEMS = [
+  ['Story or article', '/admin/posts/new', IconPen],
+  ['Book', '/admin/books?new=1', IconBook],
+  ['Quiz question', '/admin/quiz?new=mcq', IconQuiz],
+  ['Bulk upload from Excel', '/admin/import', IconUpload],
+  ['Image or PDF', '/admin/media', IconImage]
+];
+
+function pageTitle(pathname) {
+  const parts = pathname.replace(/^\/admin\/?/, '').split('/');
+  if (parts[0] === 'posts' && parts[1]) return parts[1] === 'new' ? 'New story or article' : 'Edit story or article';
+  return TITLES[parts[0]] ?? 'Dashboard';
+}
+
+function NewMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = e => { if (e.type === 'keydown' ? e.key === 'Escape' : !ref.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
+  }, [open]);
+  return (
+    <div className="st-new" ref={ref}>
+      <button type="button" className="st-btn st-btn-primary" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <IconPlus size={18} /><span>New</span><IconChevron size={16} className="st-new-chevron" />
+      </button>
+      {open && (
+        <div className="st-new-menu" role="menu">
+          {NEW_ITEMS.map(([label, to, Icon]) => (
+            <button type="button" role="menuitem" key={label} onClick={() => { setOpen(false); navigate(to); }}>
+              <span className="st-new-icon"><Icon size={18} /></span>{label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Studio() {
   const [me, setMe] = useState(null);
@@ -33,7 +97,6 @@ export default function Studio() {
   const refreshStatus = useCallback(() => api('/api/status', { allow401: true }).then(s => { setStatus(s); return s; }).catch(() => null), []);
 
   useEffect(() => {
-    document.title = 'CMS Studio | PVS Ravindra Varma';
     document.body.classList.add('admin-body');
     api('/api/auth/me', { allow401: true })
       .then(d => { if (!d.signedIn) throw new Error(); setMe(d); })
@@ -42,7 +105,20 @@ export default function Studio() {
     return () => document.body.classList.remove('admin-body');
   }, [refreshStatus]);
 
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
+  const title = pageTitle(pathname);
+  useEffect(() => {
+    setMenu(false);
+    window.scrollTo(0, 0);
+    document.title = `${title} | CMS Studio`;
+  }, [pathname, title]);
+
+  useEffect(() => {
+    document.body.classList.toggle('st-menu-open', menu);
+    if (!menu) return undefined;
+    const esc = e => { if (e.key === 'Escape') setMenu(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [menu]);
 
   const logout = async () => {
     try { await api('/api/auth/logout', { method: 'POST', allow401: true }); } catch (e) { /* signed out anyway */ }
@@ -50,60 +126,80 @@ export default function Studio() {
   };
 
   const count = key => key && status ? (key === 'newInquiries' ? status.newInquiries : status.counts?.[key]) ?? 0 : null;
+  const allOk = status && status.database && status.storage && status.adminLogin;
 
   if (!me) return <div className="app-loading admin-loading" role="status">Opening the studio…</div>;
 
   return (
-    <StudioContext.Provider value={{ toast, status, refreshStatus }}>
-      <div className="cms-layout">
-        <aside className={`cms-sidebar${menu ? ' mobile-open' : ''}`} id="cmsSidebar">
-          <div className="cms-sidebar-header">
-            <Link to="/" className="cms-brand-lockup" title="Visit the public website">
-              <img src="/assets/logo.png" alt="PVS Ravindra Varma" className="cms-brand-logo" />
-              <div><div className="cms-brand-title">PVS VARMA</div><span className="cms-badge-tag">CMS Studio</span></div>
+    <StudioContext.Provider value={{ toast, status, refreshStatus, me }}>
+      <div className="st-shell">
+        <aside className={`st-side${menu ? ' is-open' : ''}`} id="cmsSidebar" aria-label="Studio menu">
+          <div className="st-side-head">
+            <Link to="/admin" className="st-brand" title="Studio dashboard">
+              <img src="/assets/img/logo-full.png" alt="PVS Ravindra Varma" width="640" height="307" />
             </Link>
-            <button type="button" className="sidebar-toggle-btn" aria-label="Close menu" onClick={() => setMenu(false)}>✕</button>
+            <span className="st-brand-tag">CMS Studio</span>
+            <button type="button" className="st-icon-btn st-side-close" aria-label="Close menu" onClick={() => setMenu(false)}><IconClose /></button>
           </div>
-          <nav className="cms-sidebar-nav" aria-label="Studio sections">
+
+          <nav className="st-nav" aria-label="Studio sections">
             {NAV.map(([group, items]) => (
-              <div key={group}>
-                <div className="nav-section-label">{group}</div>
-                <ul className="nav-menu-list">
-                  {items.map(([path, label, key]) => (
-                    <li className="nav-menu-item" key={label}>
-                      <NavLink to={`/admin${path ? '/' + path : ''}`} end={!path} data-tab={path || 'dashboard'} className={({ isActive }) => `nav-menu-link${isActive ? ' active' : ''}`}>
-                        <span className="nav-link-left"><span>{label}</span></span>
-                        {count(key) != null && <span className="nav-badge-count" data-count={path}>{count(key)}</span>}
-                      </NavLink>
-                    </li>
-                  ))}
+              <div className="st-nav-group" key={group}>
+                <div className="st-nav-label">{group}</div>
+                <ul>
+                  {items.map(([path, label, key, Icon]) => {
+                    const n = count(key);
+                    const alert = key === 'newInquiries' && n > 0;
+                    return (
+                      <li key={label}>
+                        <NavLink to={`/admin${path ? '/' + path : ''}`} end={!path} data-tab={path || 'dashboard'}
+                          className={({ isActive }) => `st-nav-link${isActive ? ' active' : ''}`}>
+                          <Icon size={19} />
+                          <span className="st-nav-text">{label}</span>
+                          {n != null && <span className={`nav-badge-count st-count${alert ? ' is-alert' : ''}`} data-count={path}>{n}</span>}
+                        </NavLink>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
           </nav>
-          <div className="cms-sidebar-footer">
-            <div className="admin-profile-pill">
-              <img src="/assets/ravindravarma.jpeg" alt="" className="admin-avatar" />
-              <div className="admin-profile-info"><div className="admin-name">PVS Ravindra Varma</div><div className="admin-role" id="adminEmailLabel">{me.email}</div></div>
-              <button type="button" className="btn-sidebar-logout" id="logoutBtn" title="Sign out" aria-label="Sign out" onClick={logout}>⎋</button>
+
+          <div className="st-side-foot">
+            <div className="st-profile">
+              <img src="/assets/ravindravarma.jpeg" alt="" className="st-avatar" width="40" height="40" />
+              <div className="st-profile-text">
+                <div className="st-profile-name">PVS Ravindra Varma</div>
+                <div className="st-profile-mail" id="adminEmailLabel" title={me.email}>{me.email}</div>
+              </div>
             </div>
+            <button type="button" className="st-signout" id="logoutBtn" onClick={logout}><IconLogout size={18} /><span>Sign out</span></button>
           </div>
         </aside>
+        {menu && <div className="st-scrim" onClick={() => setMenu(false)} aria-hidden="true" />}
 
-        <div className="cms-main-wrapper">
-          <header className="cms-topbar">
-            <div className="topbar-left">
-              <button type="button" className="mobile-menu-open-btn" aria-label="Open menu" onClick={() => setMenu(true)}>☰</button>
-              {status && (status.database
-                ? <span className="studio-pill ok" id="dbStatusPill">Database connected</span>
-                : <span className="studio-pill bad" id="dbStatusPill">{status.databaseError || 'Database not connected'}</span>)}
+        <div className="st-main">
+          <header className="st-top">
+            <div className="st-top-left">
+              <button type="button" className="st-icon-btn st-menu-btn" aria-label="Open menu" aria-controls="cmsSidebar" aria-expanded={menu} onClick={() => setMenu(true)}><IconMenu /></button>
+              <div>
+                <div className="st-crumb">CMS Studio</div>
+                <div className="st-page-title">{title}</div>
+              </div>
             </div>
-            <div className="topbar-right">
-              <button type="button" className="btn-action-primary" onClick={() => navigate('/admin/posts/new')}><span>+ New Story / Article</span></button>
-              <a href="/" target="_blank" rel="noopener" className="btn-view-site"><span>Public Site</span></a>
+            <div className="st-top-right">
+              {status && (status.database
+                ? <span className={`st-status ${allOk ? 'ok' : 'warn'}`} id="dbStatusPill" title={allOk ? 'Database, storage and sign-in are all working' : 'Some services need attention: see the dashboard'}>
+                    <span className="st-dot" />{allOk ? 'Database connected' : 'Database connected · check services'}
+                  </span>
+                : <span className="st-status bad" id="dbStatusPill"><span className="st-dot" />{status.databaseError || 'Database not connected'}</span>)}
+              <a href="/" target="_blank" rel="noopener" className="st-btn st-btn-ghost st-hide-sm"><IconExternal size={17} /><span>View website</span></a>
+              <NewMenu />
             </div>
           </header>
-          <main className="cms-body-container">
+
+          <main className="st-content">
             <Routes>
               <Route index element={<Dashboard />} />
               <Route path="posts" element={<Posts />} />

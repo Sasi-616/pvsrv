@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useAdmin, useStudio, PanelHeader, StatusBadge, EmptyRow, downloadFile, toCsv, today } from './lib.jsx';
 import { fmtDateTime } from '../lib/format.js';
+import { IconTrash, IconMail } from './icons.jsx';
 
 export function Inbox() {
   const { toast, refreshStatus } = useStudio();
@@ -54,8 +55,8 @@ export function Inbox() {
                     {['new', 'responded', 'archived'].map(s => <option key={s} value={s}>{s}</option>)}
                   </select></td>
                   <td><div className="table-actions ta-end">
-                    <a className="btn-tbl-action" href={`mailto:${q.email}?subject=${encodeURIComponent('Re: ' + q.topic)}`} aria-label="Reply by email">✉</a>
-                    <button type="button" className="btn-tbl-action delete" aria-label="Delete enquiry" onClick={() => remove(q)}>🗑</button>
+                    <a className="btn-tbl-action" href={`mailto:${q.email}?subject=${encodeURIComponent('Re: ' + q.topic)}`} aria-label="Reply by email"><IconMail size={16} /></a>
+                    <button type="button" className="btn-tbl-action delete" aria-label="Delete enquiry" onClick={() => remove(q)}><IconTrash size={16} /></button>
                   </div></td>
                 </tr>
               ))}
@@ -94,7 +95,7 @@ export function Subscribers() {
                   <td><a href={`mailto:${s.email}`}>{s.email}</a>{s.status !== 'active' && <> <StatusBadge status={s.status} /></>}</td>
                   <td>{fmtDateTime(s.createdAt)}</td>
                   <td>{s.source}</td>
-                  <td><div className="table-actions ta-end"><button type="button" className="btn-tbl-action delete" aria-label={`Remove ${s.email}`} onClick={() => remove(s)}>🗑</button></div></td>
+                  <td><div className="table-actions ta-end"><button type="button" className="btn-tbl-action delete" aria-label={`Remove ${s.email}`} onClick={() => remove(s)}><IconTrash size={16} /></button></div></td>
                 </tr>
               ))}
             </tbody>

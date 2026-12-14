@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { urls } from '../../shared/registry.js';
 import { api, useAdmin, useStudio, PanelHeader, StatusBadge, EmptyRow, UploadField, StudioDialog } from './lib.jsx';
 import { slugify } from '../lib/format.js';
+import { IconPen, IconTrash } from './icons.jsx';
 
 const EMPTY = { title: '', slug: '', subtitle: '', category: '', pages: '', status: 'published', sortOrder: 0, buyUrl: '', synopsis: '', chapters: '', points: '', cover: '', pdfUrl: '' };
 
@@ -58,6 +60,9 @@ export default function BooksAdmin() {
   const { toast, refreshStatus } = useStudio();
   const { data, error, loading, reload } = useAdmin('/api/books?all=1');
   const [editing, setEditing] = useState(null); // null closed, {} new, book edit
+  const [params, setParams] = useSearchParams();
+  // /admin/books?new=1 (from the studio's New menu) opens the add-book form
+  useEffect(() => { if (params.get('new')) { setEditing({}); setParams({}, { replace: true }); } }, [params, setParams]);
   const books = data?.books || [];
   const remove = async b => {
     if (!confirm(`Delete the book “${b.title}”?`)) return;
@@ -87,8 +92,8 @@ export default function BooksAdmin() {
                   <td><StatusBadge status={b.status} /></td>
                   <td>{b.sortOrder}</td>
                   <td><div className="table-actions ta-end">
-                    <button type="button" className="btn-tbl-action edit" aria-label={`Edit ${b.title}`} onClick={() => setEditing(b)}>✎</button>
-                    <button type="button" className="btn-tbl-action delete" aria-label={`Delete ${b.title}`} onClick={() => remove(b)}>🗑</button>
+                    <button type="button" className="btn-tbl-action edit" aria-label={`Edit ${b.title}`} onClick={() => setEditing(b)}><IconPen size={16} /></button>
+                    <button type="button" className="btn-tbl-action delete" aria-label={`Delete ${b.title}`} onClick={() => remove(b)}><IconTrash size={16} /></button>
                   </div></td>
                 </tr>
               ))}
