@@ -183,12 +183,13 @@ function openDatabase() {
   let file = ':memory:';
   if (PERSIST) { fs.mkdirSync(PERSIST, { recursive: true }); file = path.join(PERSIST, 'd1.sqlite'); }
   const d1 = new D1Database(file);
-  d1.db.exec('CREATE TABLE IF NOT EXISTS _local_migrations (name TEXT PRIMARY KEY)');
-  const done = new Set(d1.db.prepare('SELECT name FROM _local_migrations').all().map(r => r.name));
+  // Same table as wrangler and lib/migrate.js, so the Worker's own check finds them applied
+  d1.db.exec('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+  const done = new Set(d1.db.prepare('SELECT name FROM d1_migrations').all().map(r => r.name));
   for (const f of fs.readdirSync(path.join(ROOT, 'migrations')).filter(f => f.endsWith('.sql')).sort()) {
     if (done.has(f)) continue;
     d1.db.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
-    d1.db.prepare('INSERT INTO _local_migrations (name) VALUES (?)').run(f);
+    d1.db.prepare('INSERT INTO d1_migrations (name) VALUES (?)').run(f);
     console.log(`[local] applied migration ${f}`);
   }
   return d1;

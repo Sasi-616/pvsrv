@@ -1,22 +1,44 @@
-# Cloudflare Pages project configuration (see DEPLOY_CLOUDFLARE.md)
-name = "pvsrv"
+# Cloudflare Worker: the React app as static assets plus the API (see DEPLOY_CLOUDFLARE.md).
+# Pushing to main deploys it through Workers Builds, which runs `npx wrangler deploy`.
+name = "misty-tooth-73f8"
+main = "dist-worker/index.js"
 compatibility_date = "2025-09-01"
-pages_build_output_dir = "dist"
 
-[vars]
-# Public address used in sitemap.xml, canonical links and email alerts
-SITE_URL = "https://pvsrv.pages.dev"
+# Settings and secrets added in the dashboard (ADMIN_EMAIL, SITE_URL, ...) survive deploys
+keep_vars = true
 
+# `wrangler deploy` builds first: the app into dist/, the functions/ folder into dist-worker/
+[build]
+command = "npm run build"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# Addresses handled by server code; everything else comes straight from dist/.
+# scripts/postbuild.mjs fails the build if a needed pattern is missing.
+run_worker_first = [
+  "/api/*", "/media/*", "/admin", "/admin/*", "/sitemap.xml", "/books/*",
+  "/blogs/*", "/stories/*", "/publications/*", "/knowledge/*",
+  "/gallery/*", "/videos/*", "/community/*", "/whoswho/*"
+]
+
+# No ids here: the first deploy creates the database and bucket in the Worker's
+# Cloudflare account and links them. The Worker creates its tables on first use.
 [[d1_databases]]
 binding = "DB"
 database_name = "pvsrv-db"
-database_id = "00000000-0000-0000-0000-000000000000"   # replace with the id from `wrangler d1 create pvsrv-db`
 migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "pvsrv-media"
 
-# Secrets (set with `npx wrangler pages secret put <NAME>`, never in this file):
+[observability]
+enabled = true
+
+# Secrets (dashboard → Worker → Settings → Variables and secrets, or `npx wrangler secret put <NAME>`):
 #   ADMIN_EMAIL, ADMIN_PASSWORD_HASH            required for the admin
 #   RESEND_API_KEY, NOTIFY_EMAIL, MAIL_FROM     optional email alerts for new enquiries
+# Optional variable: SITE_URL (e.g. https://ravindravarma.com) for sitemap and share links;
+# without it the address the visitor used is taken.
