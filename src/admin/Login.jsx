@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
-import { Arrow } from '../components/Icons.jsx';
-import '../styles/admin.css';
+import '../styles/login.css';
 
 /** Only same-site studio paths are allowed as the page to return to. */
 export function safeNext(next) {
   return /^\/admin(\/(?!login)[\w\-./]*)?(\?[^\s]*)?$/.test(next || '') && !next.includes('//') ? next : '/admin';
 }
+
+const REMEMBER_KEY = 'pvsrv.studio.email';
+
+const Svg = ({ children, size = 20 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const MailIcon = () => <Svg><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></Svg>;
+const KeyIcon = () => <Svg><circle cx="8" cy="15" r="4" /><path d="m10.85 12.15 8.65-8.65" /><path d="m18 5 2 2" /><path d="m15 8 2 2" /></Svg>;
+const EyeIcon = () => <Svg><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>;
+const EyeOffIcon = () => <Svg><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.4 3.4" /><path d="M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m3 3 18 18" /></Svg>;
+const SignInIcon = () => <Svg size={19}><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></Svg>;
+const ShieldIcon = () => <Svg size={18}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></Svg>;
+const LockIcon = () => <Svg size={18}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Svg>;
+const ClockIcon = () => <Svg size={18}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>;
+const ExternalIcon = () => <Svg size={16}><path d="M14 4h6v6" /><path d="M20 4 10 14" /><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></Svg>;
 
 export default function Login() {
   const [params] = useSearchParams();
@@ -16,28 +30,37 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState(null);
   const [show, setShow] = useState(false);
+  const [savedEmail] = useState(() => { try { return localStorage.getItem(REMEMBER_KEY) || ''; } catch { return ''; } });
+  const [remember, setRemember] = useState(Boolean(savedEmail));
   const forgot = useRef(null);
+  const emailRef = useRef(null);
   const pass = useRef(null);
 
   useEffect(() => {
-    document.title = 'Sign In | CMS Studio';
-    document.body.classList.add('admin-body');
+    document.title = 'Sign In | CMS Studio · PVS Ravindra Varma';
+    document.body.classList.add('login-body');
+    (savedEmail ? pass : emailRef).current?.focus();
     api('/api/auth/me').then(d => {
       if (d.signedIn) navigate(next, { replace: true });
-      else if (d.configured === false) setAlert({ type: 'error', text: 'Admin sign-in is not set up yet. Set the ADMIN_EMAIL and ADMIN_PASSWORD_HASH secrets in Cloudflare (see DEPLOY_CLOUDFLARE.md).' });
+      else if (d.configured === false) setAlert({ type: 'error', text: 'Admin sign-in is not set up yet. Add the ADMIN_EMAIL and ADMIN_PASSWORD_HASH secrets to the Worker in Cloudflare (see DEPLOY_CLOUDFLARE.md).' });
     }).catch(() => {});
-    return () => document.body.classList.remove('admin-body');
+    return () => document.body.classList.remove('login-body');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async e => {
     e.preventDefault();
     const { email, password } = Object.fromEntries(new FormData(e.currentTarget));
-    if (!email.trim() || !password) { setAlert({ type: 'error', text: 'Please enter your email and password.' }); return; }
+    if (!email.trim() || !password) {
+      setAlert({ type: 'error', text: 'Please enter your email address and password.' });
+      (email.trim() ? pass : emailRef).current?.focus();
+      return;
+    }
     setBusy(true);
     setAlert(null);
     try {
       await api('/api/auth/login', { method: 'POST', body: { email: email.trim(), password } });
-      setAlert({ type: 'success', text: 'Signed in. Opening CMS Studio…' });
+      try { remember ? localStorage.setItem(REMEMBER_KEY, email.trim()) : localStorage.removeItem(REMEMBER_KEY); } catch { /* private mode */ }
+      setAlert({ type: 'success', text: 'Signed in. Opening the studio…' });
       navigate(next, { replace: true });
     } catch (err) {
       setBusy(false);
@@ -47,49 +70,91 @@ export default function Login() {
   };
 
   return (
-    <div className="login-viewport">
-      <div className="ambient-glow-1" /><div className="ambient-glow-2" />
-      <div className="login-card-container">
-        <div className="login-card">
-          <div className="login-brand-header">
-            <Link to="/" className="login-logo-link" title="Return to the public site"><img src="/assets/logo.png" alt="PVS Ravindra Varma" className="login-logo-img" /></Link>
-            <div className="login-badge-secure"><span>Authorized Management Only</span></div>
-            <h1 className="login-title">Executive CMS Studio</h1>
-            <p className="login-subtitle">Sign in to manage stories, books, quizzes and messages</p>
-          </div>
-          {alert && <div id="loginAlert" role="alert" className={`login-alert is-${alert.type}`}>{alert.text}</div>}
-          <form id="adminLoginForm" onSubmit={submit} noValidate>
-            <div className="form-group">
-              <label className="form-label" htmlFor="adminEmail">Admin Email</label>
-              <div className="input-with-icon">
-                <input type="email" id="adminEmail" name="email" className="admin-input" placeholder="you@example.com" required autoComplete="username" autoFocus />
+    <div className="lg-shell">
+      <aside className="lg-visual" aria-hidden="true">
+        <img src="/assets/img/hero-1672.jpg" srcSet="/assets/img/hero-960.jpg 960w, /assets/img/hero-1672.jpg 1672w" sizes="60vw" alt="" className="lg-visual-img" />
+        <div className="lg-visual-shade" />
+        <span className="lg-visual-tag">CMS Studio</span>
+        <div className="lg-visual-copy">
+          <p className="lg-visual-title">When people grow,<br />organizations thrive.</p>
+          <p className="lg-visual-lead">Publish stories, books, quizzes and videos, and answer every enquiry, all from one studio.</p>
+        </div>
+      </aside>
+
+      <main className="lg-panel">
+        <header className="lg-top">
+          <Link to="/" className="lg-logo" title="Go to the website">
+            <img src="/assets/img/logo-full.png" alt="PVS Ravindra Varma" width="640" height="307" />
+          </Link>
+          <Link to="/" className="lg-top-link"><ExternalIcon /><span>Visit website</span></Link>
+        </header>
+
+        <div className="lg-body">
+          <h1 className="lg-title">Welcome back</h1>
+          <p className="lg-subtitle">Sign in to manage stories, books, quizzes and enquiries.</p>
+
+          {alert && <div id="loginAlert" role="alert" className={`login-alert lg-alert is-${alert.type}`}>{alert.text}</div>}
+
+          <form id="adminLoginForm" className="lg-form" onSubmit={submit} noValidate>
+            <div className="lg-field">
+              <label className="lg-label" htmlFor="adminEmail">Email address <span className="lg-req" aria-hidden="true">*</span></label>
+              <div className="lg-input-wrap">
+                <span className="lg-input-icon"><MailIcon /></span>
+                <input ref={emailRef} type="email" id="adminEmail" name="email" className="lg-input" placeholder="Enter your email address"
+                  defaultValue={savedEmail} required autoComplete="username" spellCheck="false" />
               </div>
             </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="adminPassword">Password</label>
-              <div className="input-with-icon">
-                <input ref={pass} type={show ? 'text' : 'password'} id="adminPassword" name="password" className="admin-input" placeholder="Enter your password" required autoComplete="current-password" />
-                <button type="button" className="password-toggle-btn" aria-label="Show or hide the password" aria-pressed={show} onClick={() => setShow(s => !s)}>{show ? '🙈' : '👁'}</button>
+
+            <div className="lg-field">
+              <div className="lg-label-row">
+                <label className="lg-label" htmlFor="adminPassword">Password <span className="lg-req" aria-hidden="true">*</span></label>
+                <button type="button" className="lg-link" onClick={() => forgot.current.showModal()}>Forgot password?</button>
+              </div>
+              <div className="lg-input-wrap">
+                <span className="lg-input-icon"><KeyIcon /></span>
+                <input ref={pass} type={show ? 'text' : 'password'} id="adminPassword" name="password" className="lg-input has-toggle"
+                  placeholder="Enter your password" required autoComplete="current-password" />
+                <button type="button" className="lg-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(s => !s)}>
+                  {show ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
               </div>
             </div>
-            <div className="form-row-utility">
-              <span className="login-hint">You stay signed in for 12 hours.</span>
-              <button type="button" className="link-gold link-btn" onClick={() => forgot.current.showModal()}>Forgot password?</button>
-            </div>
-            <button type="submit" className="btn-admin-primary" id="loginSubmitBtn" disabled={busy}>
-              {busy && <span className="spinner" style={{ display: 'inline-block' }} />}
-              <span>{busy ? 'Checking…' : 'Sign In to CMS Studio'}</span>{!busy && <Arrow size={16} />}
+
+            <label className="lg-check">
+              <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
+              <span>Remember my email on this device</span>
+            </label>
+
+            <button type="submit" className="lg-submit" id="loginSubmitBtn" disabled={busy}>
+              {busy ? <span className="lg-spinner" aria-hidden="true" /> : <SignInIcon />}
+              <span>{busy ? 'Signing in…' : 'Sign In'}</span>
             </button>
           </form>
-          <div className="login-footer-links"><Link to="/" className="login-back-site"><span>← Back to Public Website</span></Link></div>
+
+          <div className="lg-trust">
+            <p className="lg-trust-title"><span>Secure sign-in</span></p>
+            <ul>
+              <li><span className="lg-trust-icon"><ShieldIcon /></span>Encrypted connection</li>
+              <li><span className="lg-trust-icon"><LockIcon /></span>Limited sign-in attempts</li>
+              <li><span className="lg-trust-icon"><ClockIcon /></span>Signs out after 12 hours</li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <dialog className="cmd-dialog" ref={forgot}>
-        <div className="cmd-box login-forgot">
-          <h3>Resetting the password</h3>
-          <p>The admin password is kept as a secret in the Cloudflare dashboard, not on this page. Whoever manages the website can set a new one: run <code>npm run hash-password</code>, then paste the result into the <code>ADMIN_PASSWORD_HASH</code> secret of the Pages project.</p>
-          <div className="login-forgot-actions"><button type="button" className="btn-action-primary" onClick={() => forgot.current.close()}>Understood</button></div>
-        </div>
+
+        <footer className="lg-footer">
+          <span>© {new Date().getFullYear()} PVS Ravindra Varma. All rights reserved.</span>
+          <nav aria-label="Website links"><Link to="/">Home</Link><Link to="/contact">Contact</Link></nav>
+        </footer>
+      </main>
+
+      <dialog className="lg-dialog" ref={forgot} aria-labelledby="forgotTitle">
+        <h2 id="forgotTitle">Resetting the password</h2>
+        <p>For security, the studio password is not stored on this page and cannot be emailed. Whoever manages the website can set a new one:</p>
+        <ol>
+          <li>On the project computer, run <code>npm run hash-password</code> and type the new password.</li>
+          <li>In Cloudflare, open the Worker's <strong>Settings → Variables and secrets</strong> and replace <code>ADMIN_PASSWORD_HASH</code> with the result.</li>
+        </ol>
+        <div className="lg-dialog-actions"><button type="button" className="lg-submit is-compact" onClick={() => forgot.current.close()}>Understood</button></div>
       </dialog>
     </div>
   );

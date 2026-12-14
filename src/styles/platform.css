@@ -43,9 +43,8 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(480px, 92vw);
-  background-color: rgba(13, 14, 17, 0.97);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* Solid, so page text never shows through the menu */
+  background-color: #111318;
   border: 1px solid rgba(202, 160, 91, 0.22);
   border-radius: var(--radius-lg);
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
@@ -105,7 +104,8 @@
 
 .mega-links a {
   font-size: 0.88rem;
-  color: var(--text-dark-sub);
+  /* Light text on the dark panel (the site theme's --text-dark-sub is a dark slate) */
+  color: rgba(255, 255, 255, 0.78);
   transition: color var(--trans-fast);
 }
 
@@ -118,7 +118,7 @@
   display: inline-block;
   margin-top: 0.6rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--border-dark-subtle);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 0.8rem;
   font-weight: 700;
   color: #ffffff;
@@ -176,6 +176,17 @@
     padding: 1.1rem 1.25rem;
     box-shadow: none;
     background-color: var(--bg-dark-elevated);
+  }
+  /* The phone menu panel is light, so the links go dark again */
+  .mega-links a {
+    color: var(--text-dark-sub);
+  }
+  .mega-all {
+    color: var(--text-dark-hero);
+    border-top-color: var(--border-dark-subtle);
+  }
+  .mega-heading {
+    color: var(--gold-on-light);
   }
   .mega-grid {
     grid-template-columns: 1fr;
