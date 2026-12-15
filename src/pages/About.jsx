@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { QuoteBanner, PILLARS } from '../components/Blocks.jsx';
-import { Arrow, Briefcase, Pin, People, Globe, Bulb } from '../components/Icons.jsx';
+import { Arrow, Briefcase, Pin, People, Globe, Bulb, Instagram } from '../components/Icons.jsx';
 import { usePageMeta } from '../lib/hooks.js';
 import '../styles/about.css';
 
@@ -10,7 +10,12 @@ const FACTS = [
   [Pin, 'Based in', 'Hyderabad, India'],
   [Briefcase, 'Formerly', 'CEO, Formula HR Consulting'],
   [Bulb, 'Works as', 'HR strategist, management consultant, executive coach and keynote speaker'],
-  [Globe, 'Community', 'Regional Chairman, Rotary International District 3150']
+  [Globe, 'Community', 'President, Rotary Club of Greater Hyderabad (2025–26); Regional Chairman, Rotary International District 3150']
+];
+
+const MOMENTS = [
+  ['/assets/img/varma/rotary-honour.jpg', 640, 468, 'Mr. Varma, wearing the Rotary president\u2019s collar, honours a guest with a shawl and flowers', 'Honouring a guest at a Rotary meeting in Hyderabad'],
+  ['/assets/img/varma/community-event.jpg', 480, 640, 'Mr. Varma greeting a guest at a large community gathering', 'Meeting members at a community gathering']
 ];
 
 const FORUMS = ['Confederation of Indian Industry (CII)', 'National HRD Network (NHRDN)', 'Rotary International', 'Management institutes', 'Television & national media'];
@@ -115,6 +120,28 @@ export default function About() {
         <div className="content-wrapper">
           <p className="ab-forums-title">Speaker, panelist and leader with</p>
           <ul>{FORUMS.map(f => <li key={f}>{f}</li>)}</ul>
+        </div>
+      </section>
+
+      <section className="ab-moments" aria-labelledby="abMomentsTitle">
+        <div className="content-wrapper ab-moments-grid">
+          <div className="ab-moments-text">
+            <span className="section-label-gold">In the community</span>
+            <h2 className="ab-section-title" id="abMomentsTitle">Service above self</h2>
+            <p>
+              As President of the Rotary Club of Greater Hyderabad for 2025–26, Mr. Varma spends much of his time away from the
+              boardroom: honouring changemakers, installing new youth clubs and bringing members together for service.
+            </p>
+            <a className="ab-moments-link" href="https://www.instagram.com/ravindravarmapvs/" target="_blank" rel="noopener noreferrer">
+              <Instagram /><span>Follow @ravindravarmapvs</span><Arrow />
+            </a>
+          </div>
+          {MOMENTS.map(([src, w, h, alt, cap]) => (
+            <figure className="ab-moment" key={src}>
+              <img src={src} width={w} height={h} alt={alt} loading="lazy" />
+              <figcaption>{cap}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

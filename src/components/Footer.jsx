@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { urls } from '../../shared/registry.js';
-import { Arrow, Linkedin, Youtube, XLogo, Mail, Pin } from './Icons.jsx';
+import { Arrow, Linkedin, Youtube, Instagram, Mail, Pin } from './Icons.jsx';
 import { NewsletterForm } from './Forms.jsx';
 
 const COLUMNS = [
@@ -12,7 +12,7 @@ const COLUMNS = [
 const SOCIAL = [
   ['LinkedIn', 'https://linkedin.com/in/ravindravarma', Linkedin],
   ['YouTube', 'https://youtube.com', Youtube],
-  ['X', 'https://x.com', XLogo]
+  ['Instagram', 'https://www.instagram.com/ravindravarmapvs/', Instagram]
 ];
 
 const EMAIL = 'contact@ravindravarma.com';
