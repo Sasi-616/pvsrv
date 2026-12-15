@@ -46,20 +46,121 @@ export function useAdmin(path) {
 export const StudioContext = createContext(null);
 export const useStudio = () => useContext(StudioContext);
 
-export function StatusBadge({ status }) {
-  const cls = status === 'new' ? 'scheduled' : status === 'responded' || status === 'active' ? 'published' : status;
-  return <span className={`badge-status ${cls}`}>{status}</span>;
+const STATUS_LABEL = { published: 'Published', draft: 'Draft', scheduled: 'Scheduled', new: 'New', responded: 'Responded', archived: 'Archived', active: 'Active', unsubscribed: 'Unsubscribed' };
+export function StatusBadge({ status, label }) {
+  return <span className={`sp-badge is-${status}`}><span className="sp-badge-dot" aria-hidden="true" />{label || STATUS_LABEL[status] || status}</span>;
 }
 
-export function EmptyRow({ cols, children }) {
-  return <tr><td colSpan={cols} className="studio-empty">{children}</td></tr>;
-}
-
-export function PanelHeader({ title, lead, children, id }) {
+export function EmptyRow({ cols, children, icon: Icon, title, action }) {
   return (
-    <div className="panel-header-row">
-      <div className="panel-title-area"><h1 id={id}>{title}</h1>{lead && <p>{lead}</p>}</div>
-      {children && <div className="panel-actions-area">{children}</div>}
+    <tr className="sp-empty-row"><td colSpan={cols}>
+      <Empty icon={Icon} title={title} action={action}>{children}</Empty>
+    </td></tr>
+  );
+}
+
+/** Centred message for an empty list. */
+export function Empty({ icon: Icon, title, children, action }) {
+  return (
+    <div className="sp-empty">
+      {Icon && <span className="sp-empty-icon"><Icon size={22} /></span>}
+      {title && <strong className="sp-empty-title">{title}</strong>}
+      {children && <p className="sp-empty-text">{children}</p>}
+      {action}
+    </div>
+  );
+}
+
+/** Segmented tabs with counts: items = [{ id, label, count }] */
+export function Tabs({ items, value, onChange, label, id }) {
+  return (
+    <div className="sp-tabs" role="tablist" aria-label={label} id={id}>
+      {items.map(t => (
+        <button key={t.id} type="button" role="tab" aria-selected={value === t.id} data-tab-id={t.id}
+          className={`sp-tab${value === t.id ? ' active' : ''}`} onClick={() => onChange(t.id)}>
+          <span>{t.label}</span>{t.count != null && <span className="sp-tab-count">{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function SearchBox({ value, onChange, placeholder, id, label }) {
+  return (
+    <label className="sp-search">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input type="search" id={id} placeholder={placeholder} aria-label={label || placeholder} value={value} onChange={e => onChange(e.target.value)} />
+      {value && <button type="button" className="sp-search-clear" aria-label="Clear search" onClick={() => onChange('')}>×</button>}
+    </label>
+  );
+}
+
+/** Splits a list into pages; goes back to page 1 when resetKey changes. */
+export function usePaged(rows, size, resetKey) {
+  const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [resetKey]);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const cur = Math.min(page, pages);
+  return { page: cur, pages, setPage, slice: rows.slice((cur - 1) * size, cur * size), from: rows.length ? (cur - 1) * size + 1 : 0, to: Math.min(cur * size, rows.length), total: rows.length };
+}
+
+export function Pager({ page, pages, setPage, from, to, total, noun = 'items' }) {
+  if (!total) return null;
+  const nums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+  return (
+    <div className="sp-pager">
+      <span className="sp-pager-info">Showing <b>{from}–{to}</b> of <b>{total}</b> {noun}</span>
+      {pages > 1 && (
+        <div className="sp-pager-nums">
+          <button type="button" className="sp-page-btn" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page">‹</button>
+          {nums.map((n, i) => n === '…' ? <span key={'g' + i} className="sp-page-gap">…</span>
+            : <button key={n} type="button" className={`sp-page-btn${n === page ? ' active' : ''}`} aria-current={n === page ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>)}
+          <button type="button" className="sp-page-btn" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next page">›</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Small figure tile used at the top of list pages. */
+export function MiniStat({ label, value, note, tone }) {
+  return (
+    <div className={`sp-mini${tone ? ' is-' + tone : ''}`}>
+      <span className="sp-mini-label">{label}</span>
+      <strong className="sp-mini-value">{value}</strong>
+      {note && <span className="sp-mini-note">{note}</span>}
+    </div>
+  );
+}
+
+/** "3 hours ago", "yesterday", "12 Oct" */
+export function relTime(value) {
+  const d = new Date(value);
+  if (isNaN(d)) return '';
+  const s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 172800) return 'yesterday';
+  if (s < 604800) return `${Math.floor(s / 86400)} days ago`;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+}
+
+export const initials = name => String(name || '?').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+
+/** Stable colour slot (0–7) for a section, topic or name. */
+export function hueOf(key) {
+  let h = 0;
+  for (const ch of String(key || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 8;
+}
+
+export function PanelHeader({ title, lead, children, id, crumb }) {
+  return (
+    <div className="sp-head">
+      <div className="sp-head-text">{crumb && <span className="sp-crumb">{crumb}</span>}<h1 id={id}>{title}</h1>{lead && <p>{lead}</p>}</div>
+      {children && <div className="sp-head-actions">{children}</div>}
     </div>
   );
 }
@@ -157,11 +258,14 @@ export function UploadField({ id, name, value, onChange, placeholder, accept = '
   };
   return (
     <>
-      <div className="studio-upload-line">
+      <div className="sp-upload-line">
         <input className="admin-input" id={id} name={name} value={value} onChange={e => onChange(e.target.value)} placeholder={busy ? 'Uploading…' : placeholder} />
-        <button type="button" className="btn-action-secondary studio-small-btn" onClick={pick} disabled={Boolean(busy)}>{label}</button>
+        <button type="button" className="sp-btn sp-btn-soft" onClick={pick} disabled={Boolean(busy)}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
+          <span>{busy ? 'Uploading…' : label}</span>
+        </button>
       </div>
-      {busy && <p className="studio-progress">{busy}</p>}
+      {busy && <p className="sp-progress-text" role="status">{busy}</p>}
     </>
   );
 }
@@ -178,7 +282,7 @@ export async function postInBatches(path, items, size, onProgress) {
 }
 
 /** Modal used for the book and question forms. */
-export function StudioDialog({ open, onClose, title, children, id }) {
+export function StudioDialog({ open, onClose, title, lead, children, id, size }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
@@ -186,9 +290,14 @@ export function StudioDialog({ open, onClose, title, children, id }) {
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="cmd-dialog studio-dialog" id={id} onClose={onClose}>
-      <div className="cmd-box">
-        <h2>{title}</h2>
+    <dialog ref={ref} className={`sp-dialog${size ? ' is-' + size : ''}`} id={id} onClose={onClose} aria-labelledby={id ? id + 'Title' : undefined}>
+      <div className="sp-dialog-box">
+        <header className="sp-dialog-head">
+          <div><h2 id={id ? id + 'Title' : undefined}>{title}</h2>{lead && <p>{lead}</p>}</div>
+          <button type="button" className="sp-icon-btn" aria-label="Close" onClick={() => ref.current?.close()}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </header>
         {open && children}
       </div>
     </dialog>

@@ -162,7 +162,7 @@ test.describe('Admin studio', () => {
   test('Bulk upload: bad rows are flagged, a good sheet is added, a re-upload updates', async ({ page }) => {
     const topic = 'bulk-' + uid();
     await page.goto('/admin/import');
-    await page.locator('#importType').selectOption('quiz');
+    await page.locator('[data-import-kind="quiz"]').click();
 
     const header = 'format,category,question,option_a,option_b,option_c,correct,answer,explanation\n';
     const bad = header + `mcq,${topic},Only one option?,Yes,,,A,,\nqa,${topic},No answer given,,,,,,\n`;
@@ -193,7 +193,7 @@ test.describe('Admin studio', () => {
     await expect(page.locator('#importSummary')).toContainText('Done: 0 added, 3 updated');
 
     // Stories from a sheet
-    await page.locator('#importType').selectOption('content');
+    await page.locator('[data-import-kind="content"]').click();
     const story = 'Bulk Story ' + uid();
     const csv = 'section,category,title,excerpt,body,tags,date,status\n' +
       `stories,teen,${story},Short summary,"Line one.\n\nLine two.","courage, teens",2026-10-01,published\n` +

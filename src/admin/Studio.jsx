@@ -15,6 +15,7 @@ import {
 } from './icons.jsx';
 import '../styles/admin.css';
 import '../styles/studio.css';
+import '../styles/studio-pages.css';
 
 // [path, label, count key, icon]
 const NAV = [
@@ -131,7 +132,7 @@ export default function Studio() {
   if (!me) return <div className="app-loading admin-loading" role="status">Opening the studio…</div>;
 
   return (
-    <StudioContext.Provider value={{ toast, status, refreshStatus, me }}>
+    <StudioContext.Provider value={{ toast, status, refreshStatus, me, logout }}>
       <div className="st-shell">
         <aside className={`st-side${menu ? ' is-open' : ''}`} id="cmsSidebar" aria-label="Studio menu">
           <div className="st-side-head">
