@@ -4,6 +4,7 @@ import { section } from '../../shared/registry.js';
 import { useApi, usePageMeta } from '../lib/hooks.js';
 import { titleCase } from '../lib/format.js';
 import { ErrorNote } from '../components/Blocks.jsx';
+import '../styles/about.css';
 import '../styles/quiz.css';
 
 const LABELS = {
@@ -21,6 +22,36 @@ const FORMATS = [
   ['all', 'btnFmtAll', 'Complete Bank', 'Every question, both kinds']
 ];
 const LETTERS = 'ABCDEF';
+
+// A picture for each topic (Wikimedia Commons; credits at the foot of the page)
+const IMG = t => `/assets/img/quiz/${t}.jpg`;
+const PICS = {
+  corporate: [IMG('corporate'), 'A team around a boardroom table'],
+  'telugu-literature': [IMG('telugu-literature'), 'Bundles of palm-leaf manuscripts'],
+  science: [IMG('science'), 'A lab technician looking through a microscope'],
+  sports: [IMG('sports'), 'A cricket match under floodlights'],
+  film: [IMG('film'), 'A reel of film, close up'],
+  children: [IMG('children'), 'Children working in a classroom'],
+  global: [IMG('global'), 'A hand holding a small globe against the sky'],
+  'hindu-mythology': [IMG('hindu-mythology'), 'Goddess Lakshmi, painting by Raja Ravi Varma (1896)']
+};
+const pic = c => PICS[c] || [IMG('global'), ''];
+const DESCS = Object.fromEntries(section('quiz').categories.map(c => [c.id, c.desc]));
+const CREDITS = [
+  ['Corporate', 'USAID Pakistan', 'Public domain', 'https://commons.wikimedia.org/wiki/File:15_Nov_-_Development_of_gender_strategy_for_USAID_Power_Distribution_Program_(6920289299).jpg'],
+  ['Telugu Literature', 'ROCKY', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Palm-leaf_manuscripts_of_Shyama_Mantra.jpg'],
+  ['Science', 'Shixart1985', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Lab_technitian_looking_through_the_microscope_while_adjusting_coarse_knob.jpg'],
+  ['Sports', 'Javs1233', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Barsapara_Cricket_Stadium_match_under_floodlights.jpg'],
+  ['Film', 'Coyau', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:8_mm_Kodak_safety_film_reel_06.jpg'],
+  ['Children', 'Immanuel Giel', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Indo-German_School,_Nelavoy_18.jpg'],
+  ['Global', 'Porapak Apichodilok', 'CC0', 'https://commons.wikimedia.org/wiki/File:Person_holding_world_globe.jpg'],
+  ['Hindu Mythology', 'Raja Ravi Varma', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Goddess_Lakshmi,_1896.jpg']
+];
+const STEPS = [
+  ['01', 'Pick a format', 'Multiple choice for quick rounds, or question & answer cards to think it through.'],
+  ['02', 'Choose a topic', 'Leadership and HR, Telugu classics, science, sport, film and more, or play them all.'],
+  ['03', 'Answer and learn', 'Every answer comes with a short explanation, and your score builds as you go.']
+];
 
 const Tick = () => <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="4 10.5 8.5 15 16 6" /></svg>;
 const Cross = () => <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><line x1="5" y1="5" x2="15" y2="15" /><line x1="15" y1="5" x2="5" y2="15" /></svg>;
@@ -64,6 +95,18 @@ export default function Quiz() {
     setParams(n, { replace: true });
   };
 
+  const playTopic = c => { setTopic(c); requestAnimationFrame(() => document.getElementById('play')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const sample = useMemo(() => {
+    const m = {};
+    all.forEach(q => { if (!m[q.category] && q.q.length < 90) m[q.category] = q.q; });
+    return m;
+  }, [all]);
+  const totalsByCat = useMemo(() => {
+    const n = {};
+    all.forEach(q => { n[q.category] = (n[q.category] || 0) + 1; });
+    return n;
+  }, [all]);
+
   const item = pool[Math.min(index, pool.length - 1)];
   const chosen = item ? answers[item.id] : undefined;
   const answered = chosen != null;
@@ -96,24 +139,88 @@ export default function Quiz() {
 
   return (
     <div className="quiz-page">
-      <section className="qz-hero">
-        <div className="content-wrapper">
-          <span className="section-label-gold">KNOWLEDGE CENTER</span>
-          <h1 className="qz-title">Test What You Know</h1>
-          <p className="qz-lead">Leadership, people and culture, Telugu classics, science and more. Choose a format and a topic, and see how you score.</p>
-          <div className="qz-formats" role="group" aria-label="Quiz format">
-            {FORMATS.map(([id, domId, label, hint]) => (
-              <button type="button" key={id} id={domId} className={`qz-format${format === id ? ' active' : ''}`}
-                aria-pressed={format === id} onClick={() => setFormat(id)}>
-                <strong>{label}{id === 'all' && <> <span className="qz-format-count" id="totalBadgeCount">{all.length}</span></>}</strong>
-                <span>{hint}</span>
-              </button>
+      <section className="ab-hero qzx-hero">
+        <img className="ab-hero-img" src="/assets/img/hero-1672.jpg" srcSet="/assets/img/hero-960.jpg 960w, /assets/img/hero-1672.jpg 1672w" sizes="100vw" alt="" fetchPriority="high" />
+        <div className="ab-hero-shade" aria-hidden="true" />
+        <div className="content-wrapper ab-hero-grid qzx-hero-grid">
+          <div className="ab-hero-text">
+            <p className="ab-eyebrow"><span aria-hidden="true" />Knowledge center</p>
+            <h1 className="ab-hero-title qz-title">Test what you know.</h1>
+            <p className="ab-hero-lead qz-lead">
+              Leadership, people and culture, Telugu classics, science, sport, film and more. Choose a format and a topic, then see how you score.
+            </p>
+            <div className="qz-formats" role="group" aria-label="Quiz format">
+              {FORMATS.map(([id, domId, label, hint]) => (
+                <button type="button" key={id} id={domId} className={`qz-format${format === id ? ' active' : ''}`}
+                  aria-pressed={format === id} onClick={() => setFormat(id)}>
+                  <strong>{label}{id === 'all' && <> <span className="qz-format-count" id="totalBadgeCount">{all.length}</span></>}</strong>
+                  <span>{hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="qzx-mosaic" aria-hidden="true">
+            {['hindu-mythology', 'science', 'sports', 'film'].map(c => (
+              <figure key={c} className="qzx-mosaic-tile">
+                <img src={pic(c)[0]} alt="" />
+                <figcaption>{catName(c)}</figcaption>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="qz-body">
+      {all.length > 0 && (
+        <div className="content-wrapper ab-metrics-wrap">
+          <ul className="ab-metrics">
+            <li><span className="ab-metric-val">{all.length}</span><span className="ab-metric-lbl">Questions</span></li>
+            <li><span className="ab-metric-val">{cats.length}</span><span className="ab-metric-lbl">Topics</span></li>
+            <li><span className="ab-metric-val">2</span><span className="ab-metric-lbl">Formats</span></li>
+            <li><span className="ab-metric-val">Free</span><span className="ab-metric-lbl">No sign-up</span></li>
+          </ul>
+        </div>
+      )}
+
+      {cats.length > 0 && (
+        <section className="qzx-topics" aria-labelledby="qzxTopicsTitle">
+          <div className="content-wrapper">
+            <div className="qzx-head">
+              <span className="section-label-gold">Pick a topic</span>
+              <h2 className="qzx-title" id="qzxTopicsTitle">{cats.length} worlds to explore</h2>
+              <p>Each topic has its own set of questions with explanations. Start anywhere, or mix them all in one round.</p>
+            </div>
+            <div className="qzx-topic-grid">
+              {cats.map((c, i) => {
+                const [src, alt] = pic(c);
+                return (
+                  <article key={c} className={`qzx-topic${i === 0 ? ' is-wide' : ''}${activeCat === c ? ' is-active' : ''}`}>
+                    <div className="qzx-topic-media">
+                      <img src={src} alt={alt} loading="lazy" />
+                      <span className="qzx-topic-count">{totalsByCat[c] || 0} questions</span>
+                    </div>
+                    <div className="qzx-topic-body">
+                      <h3>{catName(c)}</h3>
+                      {DESCS[c] && <p className="qzx-topic-desc">{DESCS[c]}</p>}
+                      {sample[c] && <p className="qzx-topic-sample"><span>Try this</span>{sample[c]}</p>}
+                      <button type="button" className="qzx-topic-play" onClick={() => playTopic(c)}>Play this topic <span aria-hidden="true">→</span></button>
+                    </div>
+                  </article>
+                );
+              })}
+              <article className="qzx-topic qzx-topic-all">
+                <div className="qzx-topic-body">
+                  <span className="qzx-all-kicker">Bumper round</span>
+                  <h3>All topics, one round</h3>
+                  <p className="qzx-topic-desc">Every question from every topic, mixed together. A good test of all-round knowledge.</p>
+                  <button type="button" className="qzx-topic-play" onClick={() => playTopic('all')}>Play everything <span aria-hidden="true">→</span></button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="qz-body" id="play">
         <div className="content-wrapper qz-layout">
           <aside className="qz-side">
             <div className="qz-panel qz-topics">
@@ -153,6 +260,12 @@ export default function Quiz() {
             {error && <ErrorNote error={error} onRetry={reload} />}
             <article className="qz-card" id="quizCardStage" aria-live="polite">
               <div className="qz-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+              {item && (
+                <div className="qzx-banner">
+                  <img src={pic(item.category)[0]} alt="" />
+                  <span>{catName(item.category)}</span>
+                </div>
+              )}
               <div className="qz-card-head">
                 <span className="qz-chip" id="cardFormatBadge">{item && isQA(item) ? 'Question & Answer' : 'Multiple Choice'}</span>
                 <span className="qz-count" id="cardProgressBadge">
@@ -221,6 +334,29 @@ export default function Quiz() {
               </footer>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section className="qzx-steps" aria-labelledby="qzxStepsTitle">
+        <div className="content-wrapper">
+          <div className="qzx-head">
+            <span className="section-label-gold">How it works</span>
+            <h2 className="qzx-title" id="qzxStepsTitle">Three steps, no sign-up</h2>
+          </div>
+          <ol className="qzx-step-list">
+            {STEPS.map(([n, t, d]) => <li key={n}><span className="qzx-step-num">{n}</span><h3>{t}</h3><p>{d}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="qzx-credits">
+        <div className="content-wrapper">
+          <p>
+            Photos from Wikimedia Commons:{' '}
+            {CREDITS.map(([t, by, lic, url], i) => (
+              <span key={t}>{i > 0 && ' · '}{t}: <a href={url} target="_blank" rel="noopener noreferrer">{by}</a> ({lic})</span>
+            ))}.
+          </p>
         </div>
       </section>
     </div>
