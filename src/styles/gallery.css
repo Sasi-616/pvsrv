@@ -130,6 +130,11 @@
 
 /* ---------------------------------------------------------------- lightbox */
 .gl-lightbox {
+  /* the global reset zeroes margins, which stops a modal dialog centring itself */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   width: min(1100px, calc(100vw - 2rem));
   max-width: none;
   max-height: calc(100vh - 2rem);

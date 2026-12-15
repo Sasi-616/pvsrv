@@ -6,6 +6,7 @@ import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import Blogs from './pages/Blogs.jsx';
 import Books from './pages/Books.jsx';
+import Stories from './pages/Stories.jsx';
 import Gallery from './pages/Gallery.jsx';
 import BookDetail from './pages/BookDetail.jsx';
 import Videos from './pages/Videos.jsx';
@@ -52,6 +53,7 @@ function PublicSite() {
           <Route path="quiz" element={<Quiz />} />
           <Route path="explore" element={<Explore />} />
           <Route path="gallery" element={<Gallery />} />
+          <Route path="stories" element={<Stories />} />
           <Route path=":section" element={<SectionHub />} />
           <Route path=":section/:category" element={<CategoryPage />} />
           <Route path=":section/:category/:slug" element={<ItemPage />} />
