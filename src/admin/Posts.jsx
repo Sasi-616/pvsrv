@@ -26,7 +26,7 @@ export default function Posts() {
   const [params, setParams] = useSearchParams();
   const { data, error, loading, reload } = useAdmin('/api/content?all=1&limit=1000');
   const [q, setQ] = useState('');
-  const [st, setSt] = useState('all');
+  const [st, setSt] = useState(() => params.get('status') || 'all');
   const [sort, setSort] = useState('newest');
   const sec = params.get('section') || 'all';
   const posts = data?.items || [];
