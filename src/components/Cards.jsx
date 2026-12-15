@@ -3,6 +3,7 @@ import { section, category, typeOf, urls } from '../../shared/registry.js';
 import { fmtDate } from '../lib/format.js';
 import { useVideo } from './VideoPlayer.jsx';
 import { BookOpen, Play } from './Icons.jsx';
+import { BookCover, VideoThumb, ArticleThumb } from './Covers.jsx';
 
 const VERB = { article: 'Read Article', story: 'Read Story', event: 'View Details', profile: 'View Profile', gallery: 'View', video: 'Watch Video' };
 
@@ -43,10 +44,10 @@ export function ItemCard({ item, showCategory }) {
   }
   return (
     <article className={`blog-archive-card${type === 'profile' ? ' ia-card-profile' : ''}`} data-item-id={item.id}>
-      <div className={`bac-thumb-wrap${item.image ? '' : ' ia-thumb-fallback'}${type === 'profile' && item.image ? ' ia-thumb-portrait' : ''}`}>
-        {item.image
-          ? <img src={item.image} alt={item.title} className="bac-img" loading="lazy" />
-          : <span className="ia-thumb-initial" aria-hidden="true">{item.title.trim().charAt(0)}</span>}
+      <div className={`bac-thumb-wrap${type === 'profile' && item.image ? ' ia-thumb-portrait' : ''}`}>
+        {type === 'video'
+          ? <VideoThumb item={item} className="bac-img" />
+          : <ArticleThumb item={item} imgClassName="bac-img" />}
         {tag && <span className="bac-tag">{tag.toUpperCase()}</span>}
       </div>
       <div className="bac-content">
@@ -64,8 +65,7 @@ export function BlogCard({ item }) {
   return (
     <div className="blog-card" data-blog-id={item.slug}>
       <Link to={itemHref(item)} className="blog-img-box" tabIndex={-1} aria-hidden="true">
-        {item.image ? <img src={item.image} alt="" className="blog-cover-img" width="600" height="340" loading="lazy" />
-          : <span className="ia-thumb-initial">{item.title.charAt(0)}</span>}
+        <ArticleThumb item={item} imgClassName="blog-cover-img" />
       </Link>
       <div className="blog-details">
         <span className="blog-publish-date">{fmtDate(item.date).toUpperCase()}</span>
@@ -83,7 +83,7 @@ export function VideoTile({ item }) {
   return (
     <div className="video-item" data-video-id={item.slug}>
       <div className="video-preview-stage">
-        {item.image && <img src={item.image} alt={item.title} className="video-thumb-pic" width="600" height="340" loading="lazy" />}
+        <VideoThumb item={item} className="video-thumb-pic" />
         <button className="circle-play-overlay" aria-label={`Play: ${item.title}`} onClick={() => play(item)}><Play /></button>
         {item.readTime && <span className="video-time-tag">{item.readTime}</span>}
       </div>
@@ -99,7 +99,7 @@ export function VideoCard({ item }) {
   return (
     <article className="video-archive-card" data-video-id={item.slug}>
       <div className="vac-thumb-box">
-        {item.image ? <img src={item.image} alt={item.title} loading="lazy" /> : <span className="ia-thumb-initial">{item.title.charAt(0)}</span>}
+        <VideoThumb item={item} className="vac-img" />
         <button className="vac-play-overlay" aria-label={`Play: ${item.title}`} onClick={() => play(item)}><Play size={28} /></button>
         {item.readTime && <span className="vac-duration">{item.readTime}</span>}
       </div>
@@ -118,8 +118,7 @@ export function BookTile({ book }) {
   return (
     <div className="book-item" data-book-key={book.slug}>
       <Link to={urls.reader(book.slug)} className="book-cover-wrap" title={`Read ${book.title} in 3D Flipbook`}>
-        {book.cover ? <img src={book.cover} alt={`${book.title} Cover`} className="book-img" width="250" height="304" loading="lazy" />
-          : <div className="ia-slot-cover"><span>Cover<br />coming soon</span></div>}
+        <BookCover book={book} className="book-img" />
         <span className="book-flipbook-badge"><BookOpen size={11} /><span>3D Flipbook</span></span>
       </Link>
       <h3 className="book-title-heading"><Link to={urls.reader(book.slug)}>{book.title}</Link></h3>
@@ -138,13 +137,12 @@ export function BookCard({ book }) {
   return (
     <article className="book-full-card" data-book-key={book.slug}>
       <div className="book-full-cover-stage">
-        {book.cover ? <img src={book.cover} alt={`${book.title} Book Cover`} className="book-full-cover-img" loading="lazy" />
-          : <div className="ia-slot-cover"><span>Cover<br />coming soon</span></div>}
+        <BookCover book={book} className="book-full-cover-img" />
       </div>
       <div className="book-full-info">
         <div className="book-meta-tags">
           <span className="tag-badge">{book.category || (published ? 'Published' : 'Upcoming')}</span>
-          {book.pages && <span className="tag-pages">{book.pages} Pages</span>}
+          {book.pages && <span className="tag-pages">{/^\d+$/.test(String(book.pages).trim()) ? `${book.pages} Pages` : book.pages}</span>}
           {!published && <span className="tag-pages">Coming soon</span>}
         </div>
         <h3 className="book-full-title">{book.title}</h3>

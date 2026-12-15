@@ -7,6 +7,7 @@ import { CategoryCard, ItemCard, EmptyState, itemHref } from '../components/Card
 import { NewsletterForm } from '../components/Forms.jsx';
 import Listing from '../components/Listing.jsx';
 import { Arrow } from '../components/Icons.jsx';
+import { ArticleThumb } from '../components/Covers.jsx';
 
 const SEC = section('blogs');
 
@@ -27,7 +28,7 @@ export default function Blogs() {
           <div className="content-wrapper">
             <article className="blog-featured-banner-card">
               <div className="bf-image-col">
-                {featured.image && <img src={featured.image} alt={featured.title} className="bf-img" />}
+                <ArticleThumb item={featured} imgClassName="bf-img" className="bf-img" />
                 <span className="bf-category-badge">{(category(SEC, featured.category)?.title || 'Featured').toUpperCase()}</span>
               </div>
               <div className="bf-text-col">

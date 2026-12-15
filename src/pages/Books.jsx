@@ -4,6 +4,7 @@ import { useApi, usePageMeta } from '../lib/hooks.js';
 import { PageHero, SectionTitle, Spinner, ErrorNote } from '../components/Blocks.jsx';
 import { BookCard, EmptyState } from '../components/Cards.jsx';
 import { BookOpen } from '../components/Icons.jsx';
+import { BookCover } from '../components/Covers.jsx';
 
 const SEC = section('books');
 // Registry categories -> which books they show
@@ -37,7 +38,7 @@ export default function Books() {
             <div className="book-featured-card">
               <div className="book-featured-cover-col">
                 <div className="book-3d-wrapper">
-                  {flagship.cover && <img src={flagship.cover} alt={`${flagship.title} Book Cover`} className="book-featured-img" />}
+                  <BookCover book={flagship} className="book-featured-img" eager />
                   <span className="book-ribbon-tag">FLAGSHIP TITLE</span>
                 </div>
               </div>

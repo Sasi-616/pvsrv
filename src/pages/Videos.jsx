@@ -7,6 +7,7 @@ import { VideoCard, EmptyState } from '../components/Cards.jsx';
 import { useVideo } from '../components/VideoPlayer.jsx';
 import Listing from '../components/Listing.jsx';
 import { Play, Arrow } from '../components/Icons.jsx';
+import { VideoThumb } from '../components/Covers.jsx';
 
 const SEC = section('videos');
 
@@ -37,7 +38,7 @@ export default function Videos() {
           <div className="content-wrapper">
             <div className="video-featured-hero-card">
               <div className="vfh-media-wrapper" onClick={() => play(featured)}>
-                {featured.image && <img src={featured.image} alt={featured.title} className="vfh-thumb" />}
+                <VideoThumb item={featured} className="vfh-thumb" />
                 <div className="vfh-overlay-tint" />
                 <button className="play-pulse-btn" aria-label="Play featured video"><Play size={28} /></button>
                 {featured.readTime && <span className="vfh-duration-badge">{featured.readTime}</span>}

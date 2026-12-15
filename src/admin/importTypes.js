@@ -76,7 +76,7 @@ export const TYPES = {
     batch: 100,
     columns: ['title', 'slug', 'subtitle', 'category', 'pages', 'synopsis', 'chapters', 'points', 'cover', 'pdf_url', 'buy_url', 'status', 'sort_order'],
     examples: [
-      { title: 'People Before Process', subtitle: 'Building organisations around people', category: 'Leadership', pages: '240', synopsis: 'Why people-first organisations last.', chapters: 'Chapter 1: Foundations; Chapter 2: Culture', points: 'Trust; Clarity; Growth', cover: '/assets/books/people-before-process.png', status: 'published', sort_order: '1' }
+      { title: 'People Before Process', subtitle: 'Building organisations around people', category: 'Leadership', pages: '240', synopsis: 'Why people-first organisations last.', chapters: 'Chapter 1: Foundations; Chapter 2: Culture', points: 'Trust; Clarity; Growth', cover: '', status: 'published', sort_order: '1' }
     ],
     key: r => slugify(r.slug || r.title),
     normalize: r => r,

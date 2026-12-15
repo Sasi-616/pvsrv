@@ -3,6 +3,7 @@ import { urls } from '../../shared/registry.js';
 import { useApi, usePageMeta } from '../lib/hooks.js';
 import { PageHero, Spinner, ErrorNote } from '../components/Blocks.jsx';
 import { BookOpen } from '../components/Icons.jsx';
+import { BookCover } from '../components/Covers.jsx';
 import NotFound from './NotFound.jsx';
 
 export default function BookDetail() {
@@ -24,11 +25,11 @@ export default function BookDetail() {
             <article className="ia-prose">
               {book.synopsis && <><h2>Synopsis</h2><p>{book.synopsis}</p></>}
               {book.points.length > 0 && <><h2>Key Insights</h2><ul>{book.points.map(p => <li key={p}>{p}</li>)}</ul></>}
-              {book.chapters.length > 0 && <><h2>Chapters</h2><ol className="ia-chapters">{book.chapters.map(c => <li key={c}>{c}</li>)}</ol></>}
+              {book.chapters.length > 0 && <><h2>Chapters</h2><ol className="ia-chapters">{book.chapters.map(c => <li key={c}>{String(c).replace(/^\s*(?:chapter\s*)?\d+\s*[.:)\-–]\s*/i, '')}</li>)}</ol></>}
             </article>
             <aside className="ia-aside">
               <div className="ia-aside-card ia-book-aside">
-                {book.cover && <img src={book.cover} alt={`${book.title} cover`} className="ia-aside-cover" />}
+                <BookCover book={book} className="ia-aside-cover" eager />
                 <dl className="ia-facts">
                   <dt>Author</dt><dd>{book.author}</dd>
                   {book.pages && <><dt>Pages</dt><dd>{book.pages}</dd></>}

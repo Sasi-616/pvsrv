@@ -76,6 +76,7 @@ export default function Home() {
           <div className="hero-portrait-col">
             <div className="portrait-stage">
               <img src="/assets/ravindravarma.jpeg" alt="Mr. PVS Ravindra Varma - Senior HR Leader" className="portrait-photo" width="1080" height="1347" fetchPriority="high" />
+              <div className="portrait-nameplate"><strong>PVS Ravindra Varma</strong><span>Senior HR Leader · Author</span></div>
             </div>
           </div>
         </div>

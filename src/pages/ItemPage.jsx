@@ -6,6 +6,7 @@ import { PageHero, Spinner, ErrorNote } from '../components/Blocks.jsx';
 import { useVideo } from '../components/VideoPlayer.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { Play } from '../components/Icons.jsx';
+import { VideoThumb } from '../components/Covers.jsx';
 import NotFound from './NotFound.jsx';
 
 function ShareButton({ title }) {
@@ -66,7 +67,7 @@ export default function ItemPage() {
             <article className="about-narrative-col article-full-body ia-prose">
               {type === 'video' && (
                 <button type="button" className="ia-video-hero" onClick={() => play(it)} aria-label={`Play: ${it.title}`}>
-                  {it.image && <img src={it.image} alt="" />}<span className="circle-play-overlay"><Play /></span>
+                  <VideoThumb item={it} /><span className="circle-play-overlay"><Play /></span>
                 </button>
               )}
               {type !== 'video' && type !== 'profile' && it.image && (

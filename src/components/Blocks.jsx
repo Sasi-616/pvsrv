@@ -36,13 +36,13 @@ export function PageHero({ label, title, lead, crumbs }) {
 
 export function QuoteBanner({ text = 'When people grow, organizations thrive, and societies move forward.' }) {
   return (
-    <section className="quote-mountain-banner" aria-label="Inspirational Quote">
-      <div className="banner-photo-wrapper">
-        <img src="/assets/banner-mountain.jpg" alt="" className="banner-full-img" width="1752" height="240" loading="lazy" aria-hidden="true" />
-        <div className="banner-text-overlay">
-          <blockquote className="banner-quote-text">“{text}”</blockquote>
-          <cite className="banner-quote-author">— PVS RAVINDRA VARMA</cite>
-        </div>
+    <section className="quote-panel" aria-label="Inspirational Quote">
+      <div className="content-wrapper">
+        <figure className="quote-panel-inner">
+          <span className="quote-panel-mark" aria-hidden="true">“</span>
+          <blockquote className="quote-panel-text">{text}</blockquote>
+          <figcaption className="quote-panel-author"><span aria-hidden="true" />PVS Ravindra Varma</figcaption>
+        </figure>
       </div>
     </section>
   );
