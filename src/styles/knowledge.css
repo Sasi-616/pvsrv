@@ -1,0 +1,94 @@
+/* =========================================================================
+   Knowledge page (area cards from stories.css, heads and archive from
+   blogs.css, hero, metrics and CTA from about.css)
+   ========================================================================= */
+
+/* ---------------------------------------------------------------- hero: learning path */
+.kn-path {
+  overflow: hidden;
+  border: 1px solid rgba(230, 196, 140, 0.35);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+}
+.kn-path-photo { margin: 0; aspect-ratio: 16 / 7; overflow: hidden; background: #1a1d24; }
+.kn-path-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.kn-path-body { padding: 1.1rem 1.25rem 1.2rem; }
+.kn-path-head { display: block; margin: 0 0 0.5rem 0.35rem; color: #9a6b1f; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.kn-path-list { margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.kn-path-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 12px;
+  color: #0f172a;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.kn-path-list li + li a { border-top: 1px solid #f1ebe0; border-radius: 0; }
+.kn-path-list a:hover, .kn-path-list a:focus-visible { background: #faf5ea; border-radius: 12px; }
+.kn-path-list svg { margin-left: auto; color: #9a6b1f; opacity: 0.5; transition: opacity 0.2s, transform 0.2s; }
+.kn-path-list a:hover svg { opacity: 1; transform: translateX(3px); }
+.kn-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e6c48c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.kn-step-title { font-size: 0.95rem; font-weight: 700; }
+
+/* ---------------------------------------------------------------- who it's for */
+.kn-who { padding: 5rem 0 0; }
+.kn-who-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.kn-who-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.6rem 1.5rem;
+  border: 1px solid #ece5d8;
+  border-radius: 20px;
+  background: #fff;
+  color: #64748b;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.kn-who-grid strong { color: #0f172a; font-family: var(--font-serif); font-size: 1.2rem; }
+.kn-who-ico {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.4rem;
+  border-radius: 14px;
+  background: var(--gold-light-tint);
+  color: var(--gold-on-light);
+}
+
+/* ---------------------------------------------------------------- areas: first card full width */
+.kn-area-grid > :first-child { grid-column: 1 / -1; min-height: 380px; }
+.kn-area-grid > :first-child .st-col-title { font-size: 2rem; }
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .kn-path { max-width: 560px; }
+  .kn-who-grid { grid-template-columns: minmax(0, 1fr); }
+  .kn-area-grid > :first-child { min-height: 340px; }
+}
+@media (max-width: 640px) {
+  .kn-who { padding-top: 3.5rem; }
+  .kn-who-grid { gap: 0.75rem; }
+  .kn-who-grid li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 0.9rem; row-gap: 0.2rem; padding: 1.1rem; font-size: 0.88rem; }
+  .kn-who-ico { grid-row: span 2; width: 44px; height: 44px; margin: 0; }
+  .kn-who-grid strong { font-size: 1.05rem; }
+  .kn-path-photo { aspect-ratio: 16 / 8; }
+  .kn-area-grid > :first-child { min-height: 300px; }
+  .kn-area-grid > :first-child .st-col-title { font-size: 1.45rem; }
+}
