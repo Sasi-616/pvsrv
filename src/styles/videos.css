@@ -1,0 +1,176 @@
+/* =========================================================================
+   Videos page (hero, buttons, metrics strip and eyebrow come from about.css)
+   ========================================================================= */
+
+/* ---------------------------------------------------------------- hero */
+.vd-hero { padding-bottom: 8.5rem; }
+.vd-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; }
+.vd-hero-grid.is-plain { grid-template-columns: minmax(0, 1fr); }
+.vd-hero-title { max-width: 12ch; }
+
+.vd-feature { width: 100%; }
+.vd-feature-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(230, 196, 140, 0.35);
+  border-radius: 22px;
+  background: #0f1218;
+  cursor: pointer;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+}
+.vd-feature-media .vd-feature-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.vd-feature-media:hover .vd-feature-thumb { transform: scale(1.04); }
+.vd-feature-tint { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12, 14, 20, 0.55), transparent 55%); }
+.vd-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: #caa05b;
+  color: #14110a;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 10px rgba(202, 160, 91, 0.22), 0 14px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.vd-feature-media:hover .vd-play { transform: translate(-50%, -50%) scale(1.07); box-shadow: 0 0 0 16px rgba(202, 160, 91, 0.18), 0 14px 30px rgba(0, 0, 0, 0.4); }
+.vd-feature-media:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.vd-duration {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vd-feature-cap { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; }
+.vd-feature-cat { color: #e6c48c; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.vd-feature-title { margin: 0; color: #fff; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+
+/* ---------------------------------------------------------------- archive */
+.videos-archive-section.vd-archive { padding: 5rem 0; }
+.vd-archive-head { max-width: 40rem; margin-bottom: 2rem; }
+.vd-archive-head p { margin: 0; color: #64748b; line-height: 1.6; }
+.vd-section-title {
+  margin: 0.4rem 0 0.75rem;
+  color: #0f172a;
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 1.4rem + 1.3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.vd-archive .ia-toolbar-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 0 0 1.5rem;
+  border-bottom: 1px solid #ece5d8;
+}
+.vd-archive .category-filter-bar {
+  justify-content: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid #ece5d8;
+  border-radius: 999px;
+  background: #fff;
+}
+.vd-archive .category-filter-bar .filter-tag { border: 0; background: transparent; box-shadow: none; padding: 0.55rem 1.05rem; }
+.vd-archive .category-filter-bar .filter-tag:hover { background: #faf5ea; }
+.vd-archive .category-filter-bar .filter-tag.active { background: #0f172a; color: #fff; box-shadow: none; }
+.vd-archive .ia-toolbar { display: flex; flex: 1 1 380px; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 0.6rem; margin: 0; }
+.vd-archive .ia-search-input { flex: 1 1 auto; max-width: 280px; }
+.vd-archive .ia-result-count { flex: none; }
+.vd-archive .ia-search-input,
+.vd-archive .ia-sort-select { min-height: 46px; border-radius: 999px; }
+
+.vd-archive .videos-archive-grid { gap: 1.5rem; }
+.vd-archive .video-archive-card { border: 1px solid #ece5d8; border-radius: 22px; box-shadow: none; }
+.vd-archive .video-archive-card:hover { border-color: rgba(202, 160, 91, 0.7); box-shadow: 0 22px 44px -18px rgba(15, 23, 42, 0.22); transform: translateY(-4px); }
+.vd-archive .vac-thumb-box { height: auto; aspect-ratio: 16 / 9; }
+.vd-archive .vac-thumb-box .cv-video { position: absolute; inset: 0; }
+.vd-archive .vac-duration { border-radius: 8px; background: rgba(0, 0, 0, 0.75); font-variant-numeric: tabular-nums; }
+.vd-archive .vac-info { padding: 1.35rem 1.4rem 1.5rem; }
+.vd-archive .vac-cat-tag {
+  align-self: flex-start;
+  margin-bottom: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: #f6eedf;
+  color: #7c561b;
+  font-size: 0.64rem;
+}
+.vd-archive .vac-title { font-size: 1.2rem; line-height: 1.3; }
+.vd-archive .vac-desc { color: #64748b; }
+.vd-archive .vac-watch-btn { align-self: flex-start; margin-top: auto; color: #7c561b; font-weight: 700; }
+.vd-archive .vac-watch-btn:hover { color: #0f172a; }
+
+/* ---------------------------------------------------------------- invite */
+.vd-invite { padding: 0 0 4.5rem; }
+.vd-invite-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(202, 160, 91, 0.22), transparent 60%),
+    linear-gradient(150deg, #171b23, #0f1218);
+  color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 24px 50px rgba(15, 18, 24, 0.18);
+}
+.vd-invite-photo { position: relative; margin: 0; min-height: 100%; }
+.vd-invite-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
+.vd-invite-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 80%, rgba(15, 18, 24, 0.85)); }
+.vd-invite-text { padding: 3rem 3rem 3rem 2.5rem; }
+.vd-invite-text h2 { margin: 0 0 0.8rem; color: #fff; font-family: var(--font-serif); font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.4rem); font-weight: 700; line-height: 1.15; }
+.vd-invite-text .ab-cta-eyebrow { color: #e6c48c; }
+.vd-invite-text > p { margin: 0 0 1.5rem; line-height: 1.7; }
+.vd-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.25rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+.vd-topics li { display: flex; align-items: flex-start; gap: 0.55rem; color: #fff; font-size: 0.92rem; line-height: 1.45; }
+.vd-topics li svg { flex: none; margin-top: 0.2rem; }
+.vd-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+.vd-invite-link { display: inline-flex; align-items: center; gap: 0.4rem; color: #e6c48c; font-weight: 700; text-decoration: none; }
+.vd-invite-link:hover { color: #fff; }
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1100px) {
+  .vd-archive .videos-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vd-topics { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .vd-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .vd-invite-card { grid-template-columns: minmax(0, 1fr); }
+  .vd-invite-photo { aspect-ratio: 16 / 9; }
+  .vd-invite-photo::after { background: linear-gradient(0deg, rgba(15, 18, 24, 0.85), transparent 50%); }
+  .vd-invite-text { padding: 2rem 1.75rem 2.25rem; }
+}
+@media (max-width: 640px) {
+  .vd-hero { padding-bottom: 6.5rem; }
+  .vd-play { width: 62px; height: 62px; }
+  .videos-archive-section.vd-archive { padding: 3.5rem 0; }
+  .vd-archive .category-filter-bar { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; border-radius: 16px; scrollbar-width: none; }
+  .vd-archive .category-filter-bar .filter-tag { flex: none; }
+  .vd-archive .ia-toolbar { flex-wrap: wrap; width: 100%; justify-content: flex-start; }
+  .vd-archive .ia-search-input { max-width: none; flex-basis: 100%; }
+  .vd-archive .videos-archive-grid { grid-template-columns: minmax(0, 1fr); }
+  .vd-invite-actions > a:first-child { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd-feature-thumb, .vd-play { transition: none; }
+}
+.vd-archive .category-filter-bar + .ia-toolbar { margin-top: 0; }

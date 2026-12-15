@@ -276,16 +276,21 @@ export const REGISTRY = {
     },
     {
       id: "gallery",
-      title: "Photos & Visuals",
-      label: "MEDIA GALLERY",
-      heading: "Quotes, Creatives & Visual Stories",
-      lead: "Leadership quotes, marketing visuals, social media creatives, inspirational content and copywriting samples.",
+      title: "Gallery",
+      label: "GALLERY",
+      heading: "Moments & Visual Stories",
+      lead: "Photos from Rotary, community and industry events, plus leadership quotes, creatives and inspirational visuals.",
       type: "gallery",
       noun: [
         "Visual",
         "Visuals"
       ],
       categories: [
+        {
+          id: "events",
+          title: "Events & Moments",
+          desc: "Photos from Rotary, community and industry events."
+        },
         {
           id: "leadership-quotes",
           title: "Leadership Quotes",
@@ -445,11 +450,14 @@ export const REGISTRY = {
       ]
     },
     {
+      label: "Gallery",
+      href: "/gallery"
+    },
+    {
       label: "Explore",
       href: "/explore",
       groups: [
         "knowledge",
-        "gallery",
         "videos",
         "community",
         "whoswho"

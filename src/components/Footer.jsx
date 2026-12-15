@@ -5,7 +5,7 @@ import { NewsletterForm } from './Forms.jsx';
 
 const COLUMNS = [
   ['Read', [['Blogs', '/blogs'], ['Stories', urls.hub('stories')], ['Reviews & Publications', urls.hub('publications')], ['Knowledge & Development', urls.hub('knowledge')]]],
-  ['Watch & Play', [['Videos', urls.hub('videos')], ['Quiz', '/quiz'], ['Photos & Visuals', urls.hub('gallery')], ["Who's Who", urls.hub('whoswho')]]],
+  ['Watch & Play', [['Videos', urls.hub('videos')], ['Quiz', '/quiz'], ['Gallery', urls.hub('gallery')], ["Who's Who", urls.hub('whoswho')]]],
   ['About', [['About Mr. Varma', '/about'], ['Books', '/books'], ['Community', urls.hub('community')], ['Everything', '/explore'], ['Contact', '/contact']]]
 ];
 

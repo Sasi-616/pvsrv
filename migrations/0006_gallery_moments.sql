@@ -1,0 +1,32 @@
+-- Gallery: first photos and creatives, taken from Mr. Varma's own public
+-- Instagram (@ravindravarmapvs) and Blogger profile. Editable in the admin like
+-- any other item; INSERT OR IGNORE leaves anything already there untouched.
+INSERT OR IGNORE INTO content_items (id, section, category, slug, title, excerpt, image, tags, date, status) VALUES
+('gal-rotary-honour', 'gallery', 'events', 'honouring-a-guest-at-rotary',
+ 'Honouring a guest at a Rotary meeting',
+ 'Mr. Varma, wearing the Rotary president''s collar, honours a guest with a shawl and flowers in Hyderabad.',
+ '/assets/img/varma/rotary-honour.jpg', '["Rotary","Community"]', '2026-04-14', 'published'),
+('gal-community-event', 'gallery', 'events', 'meeting-members-at-a-community-gathering',
+ 'Meeting members at a community gathering',
+ 'Greeting a guest at a large community gathering in Hyderabad.',
+ '/assets/img/varma/community-event.jpg', '["Community"]', '2026-04-13', 'published'),
+('gal-campus-flag', 'gallery', 'events', 'flag-hoisting-at-a-campus-ceremony',
+ 'Flag hoisting at a campus ceremony',
+ 'Saluting the flag at a college celebration, from his 2009 Blogger profile.',
+ '/assets/img/gallery/campus-flag-hoisting.jpg', '["Campus","Archive"]', '2009-01-27', 'published'),
+('gal-charter-day', 'gallery', 'social-media-creatives', 'rotary-club-of-greater-hyderabad-18th-charter-day',
+ '18th Charter Day, Rotary Club of Greater Hyderabad',
+ 'Chartered on 18 June 2008: eighteen years of service, fellowship and friendship in Rotary International District 3150.',
+ '/assets/img/gallery/rotary-charter-day.jpg', '["Rotary"]', '2026-06-18', 'published'),
+('gal-interact', 'gallery', 'social-media-creatives', 'installation-of-the-interact-club-of-roots-and-ripples',
+ 'Installation of the Interact Club of Roots and Ripples',
+ 'The Rotary Club of Greater Hyderabad invites guests to install its new Interact Club for young leaders.',
+ '/assets/img/gallery/interact-installation.jpg', '["Rotary","Youth"]', '2026-05-16', 'published'),
+('gal-paul-harris', 'gallery', 'social-media-creatives', 'remembering-paul-harris',
+ 'Remembering Paul Harris, founder of Rotary',
+ 'A birthday tribute to the founder of Rotary International, born 19 April 1868. "Service Above Self."',
+ '/assets/img/gallery/paul-harris-tribute.jpg', '["Rotary"]', '2026-04-18', 'published'),
+('gal-do-it-now', 'gallery', 'inspirational-content', 'do-it-while-you-are-here',
+ 'Do it while you are here',
+ 'ఏదైనా ఈ నేలపైన ఉన్నప్పుడే చేసేయాలి… మళ్లీ పుడతామో లేదో… Whatever it is, do it while you are on this earth; who knows if we will be born again.',
+ '/assets/img/gallery/do-it-now.jpg', '["Telugu","Inspiration"]', '2026-06-08', 'published');
