@@ -5,13 +5,14 @@ import { useApi, usePageMeta } from '../lib/hooks.js';
 import { Spinner, ErrorNote } from '../components/Blocks.jsx';
 import { EmptyState, itemHref } from '../components/Cards.jsx';
 import Listing from '../components/Listing.jsx';
-import { Arrow, Instagram } from '../components/Icons.jsx';
+import { Arrow, Expand, Instagram } from '../components/Icons.jsx';
 import '../styles/about.css';
 import '../styles/gallery.css';
 
 const SEC = section('gallery');
 const INSTAGRAM = 'https://www.instagram.com/ravindravarmapvs/';
 const catTitle = id => SEC.categories.find(c => c.id === id)?.title || '';
+const tagsOf = it => { try { const t = typeof it.tags === 'string' ? JSON.parse(it.tags) : it.tags; return Array.isArray(t) ? t : []; } catch { return []; } };
 const fmtDate = d => {
   if (!d) return '';
   const [y, m] = d.split('-');
@@ -105,16 +106,27 @@ export default function Gallery() {
           {error && <ErrorNote error={error} onRetry={reload} />}
           {data && (
             <Listing items={items} gridClass="gl-masonry" placeholder="Search the gallery…"
-              filters={SEC.categories.map(c => ({ id: c.id, label: c.title }))}
+              filters={SEC.categories.filter(c => items.some(i => i.category === c.id)).map(c => ({ id: c.id, label: c.title }))}
               render={(it, i, shown) => (
-                <figure className="gl-tile" key={it.id}>
-                  <button type="button" className="gl-tile-btn" onClick={() => setOpen({ list: shown, index: i })} aria-label={`View: ${it.title}`}>
+                <button type="button" className={`gl-card is-${it.category}`} key={it.id}
+                  onClick={() => setOpen({ list: shown, index: i })} aria-label={`View photo: ${it.title}`}>
+                  <span className="gl-card-media">
                     <img src={it.image} alt={it.title} loading="lazy" />
-                    <span className="gl-tile-shade" aria-hidden="true" />
-                    <span className="gl-tile-cat">{catTitle(it.category)}</span>
-                  </button>
-                  <figcaption>{it.title}</figcaption>
-                </figure>
+                    <span className="gl-card-zoom" aria-hidden="true"><Expand /></span>
+                  </span>
+                  <span className="gl-card-body">
+                    <span className="gl-card-meta">
+                      <span className="gl-card-cat">{catTitle(it.category)}</span>
+                      {it.date && <span className="gl-card-date">{fmtDate(it.date)}</span>}
+                    </span>
+                    <span className="gl-card-title">{it.title}</span>
+                    {it.excerpt && <span className="gl-card-text">{it.excerpt}</span>}
+                    <span className="gl-card-foot">
+                      <span className="gl-card-tags">{tagsOf(it).slice(0, 2).map(t => <span key={t}>{t}</span>)}</span>
+                      <span className="gl-card-view">View <Arrow size={13} /></span>
+                    </span>
+                  </span>
+                </button>
               )}
               empty={<EmptyState title="Photos coming soon" text="Pictures from recent events are on the way." />} />
           )}
