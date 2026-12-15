@@ -605,3 +605,51 @@ a.mega-heading:hover { color: #e6c48c; }
   .ft .footer-social-icons a { transition: none; }
 }
 .ft-news .nl-input { font-family: inherit; }
+
+/* =========================================================================
+   Floating header: a rounded white bar that hovers just below the top edge
+   ========================================================================= */
+.site-header,
+.site-header.scrolled,
+.site-header.on-dark {
+  top: 0;
+  padding: 12px clamp(0.75rem, 2vw, 1.5rem) 0;
+  border-bottom: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;           /* the gap around the bar lets clicks reach the page */
+}
+.site-header .header-container {
+  pointer-events: auto;
+  max-width: calc(var(--max-width-site) + 2rem);
+  padding: 0.55rem 0.8rem 0.55rem 1.4rem;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.1);
+  transition: padding 0.25s ease, box-shadow 0.25s ease, border-radius 0.25s ease;
+}
+.site-header .brand-logo img { height: 62px; }
+.site-header.scrolled .header-container { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 40px rgba(15, 23, 42, 0.14); }
+@media (min-width: 1101px) {
+  .site-header.scrolled .header-container { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+  .site-header.scrolled .brand-logo img { height: 54px; }
+  .header-actions .btn-gold-pill { box-shadow: 0 6px 16px rgba(202, 160, 91, 0.28); }
+  /* wide panels line up with the bar's edges */
+  .has-mega.is-wide .mega-panel { left: 0.5rem; right: 0.5rem; }
+}
+@media (max-width: 1100px) {
+  .site-header,
+  .site-header.scrolled { padding: 8px 0.6rem 0; }
+  .site-header .header-container { padding: 0.45rem 0.55rem 0.45rem 1rem; border-radius: 16px; }
+  .nav-menu { top: calc(var(--header-h, 80px) + 4px); border-top: 0; border-radius: 18px 0 0 0; }
+  .nav-backdrop { inset: 0; }
+}
+@media (max-width: 860px) {
+  .site-header .brand-logo img { height: 50px; }
+}
+@media (max-width: 540px) {
+  .nav-menu { left: 0.6rem; right: 0.6rem; width: auto; bottom: 0.6rem; border-radius: 18px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); }
+  .nav-backdrop { display: block; }
+}
+.site-header .nav-menu, .site-header .nav-backdrop, .site-header .mega-panel { pointer-events: auto; }
