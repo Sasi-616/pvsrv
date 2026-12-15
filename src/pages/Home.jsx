@@ -6,10 +6,25 @@ import { BlogCard, BookTile, VideoTile, EmptyState } from '../components/Cards.j
 import { QuickContactForm } from '../components/Forms.jsx';
 import { useVideo } from '../components/VideoPlayer.jsx';
 import Dialog from '../components/Dialog.jsx';
-import { Arrow, Play, Mail, Pin, People, Target, Globe, Cap } from '../components/Icons.jsx';
+import { Arrow, Play, Mail, Pin, People, Target, Globe, Cap, Instagram } from '../components/Icons.jsx';
+import '../styles/home.css';
 
 const METRICS = [['25', '+', <>Years of<br />Experience</>], ['100', '+', 'Teams Built'], ['5000', '+', 'Lives Touched'], ['40', '+', 'Authored Books']];
-const COMPETENCIES = [[People, 'Strategy & People'], [Target, 'Talent & Leadership'], [Globe, 'Culture & Inclusion'], [Cap, 'Learning & Development']];
+const COMPETENCIES = [
+  [People, 'Strategy & People', 'HR strategy that ties people to business results.'],
+  [Target, 'Talent & Leadership', 'Hiring, growing and coaching the next leaders.'],
+  [Globe, 'Culture & Inclusion', 'Workplaces where everyone can belong and speak up.'],
+  [Cap, 'Learning & Development', 'Programmes that build real, lasting capability.']
+];
+const QUIZ_TOPICS = [
+  ['corporate', 'Leadership & HR'], ['telugu-literature', 'Telugu literature'], ['science', 'Science'],
+  ['hindu-mythology', 'Mythology'], ['sports', 'Sports'], ['film', 'Film']
+];
+const QUIZ_PICS = [
+  ['hindu-mythology', 'Goddess Lakshmi, painting by Raja Ravi Varma'], ['science', 'A scientist at a microscope'],
+  ['sports', 'A cricket stadium under floodlights'], ['film', 'A reel of film']
+];
+const INSTAGRAM = 'https://www.instagram.com/ravindravarmapvs/';
 
 const ViewAll = ({ to, children }) => <Link to={to} className="link-view-all"><span>{children}</span><Arrow size={14} /></Link>;
 
@@ -41,6 +56,13 @@ export default function Home() {
   const blogs = useApi('/api/content?section=blogs&limit=3');
   const videos = useApi('/api/content?section=videos&limit=3');
   const story = videos.data?.items.find(v => v.featured) || videos.data?.items[0];
+  const gallery = useApi('/api/content?section=gallery');
+  const quiz = useApi('/api/quiz');
+  const quizCount = (quiz.data?.questions || []).filter(q => q.q).length;
+  // Event photos first, then the newest creatives
+  const photos = (gallery.data?.items || []).filter(i => i.image)
+    .sort((a, b) => (b.category === 'events') - (a.category === 'events') || String(b.date).localeCompare(String(a.date)))
+    .slice(0, 4);
 
   return (
     <>
@@ -96,31 +118,39 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="about-section" id="about">
-        <div className="content-wrapper">
-          <div className="about-flex-layout">
-            <div className="about-bio-side">
-              <span className="section-label-gold">ABOUT</span>
-              <h2 className="section-title-serif">A People-First Leader</h2>
-              <p className="about-paragraph">PVS Ravindra Varma is a senior HR and organizational development professional with extensive experience in talent acquisition, leadership development, organizational effectiveness and people strategy.</p>
-              <p className="about-paragraph">With a passion for building human-centric organizations, he works towards creating workplaces where people thrive and businesses grow.</p>
-              <div className="about-actions">
-                <Link to="/about" className="btn btn-brown-pill"><span>Know More About Me</span><Arrow /></Link>
-                <button type="button" className="btn btn-glass-dark btn-quick-bio" id="quickBioBtn" onClick={() => setBioOpen(true)}><span>Quick Bio</span></button>
-              </div>
+      <section className="about-section hm-about" id="about">
+        <div className="content-wrapper hm-about-grid">
+          <div className="hm-about-media">
+            <figure className="hm-about-photo is-main">
+              <img src="/assets/img/varma/rotary-honour.jpg" width="640" height="468" loading="lazy"
+                alt="Mr. Varma, wearing the Rotary president’s collar, honours a guest with a shawl and flowers" />
+            </figure>
+            <figure className="hm-about-photo is-side">
+              <img src="/assets/img/varma/community-event.jpg" width="480" height="640" loading="lazy"
+                alt="Mr. Varma greeting a guest at a community gathering" />
+            </figure>
+            <div className="hm-about-badge">
+              <span className="hm-about-badge-ico" aria-hidden="true"><Globe size={18} sw={1.8} /></span>
+              <span><strong>President, 2025–26</strong>Rotary Club of Greater Hyderabad</span>
             </div>
-            <div className="about-quote-center">
-              <div className="about-quote-elegant">
-                <p className="about-handwritten-text">“Great<br />organizations<br />are built by<br />great people.”</p>
-                <div className="about-quote-gold-bar" />
-              </div>
-            </div>
-            <div className="about-list-side">
-              <ul className="about-competency-list">
-                {COMPETENCIES.map(([Icon, t]) => (
-                  <li className="competency-item" key={t}><div className="competency-icon-sq"><Icon size={20} sw={1.8} /></div><span className="competency-title">{t}</span></li>
-                ))}
-              </ul>
+          </div>
+          <div className="hm-about-text">
+            <span className="section-label-gold">ABOUT</span>
+            <h2 className="section-title-serif">A people-first leader</h2>
+            <p className="about-paragraph">PVS Ravindra Varma is a senior HR and organizational development professional with extensive experience in talent acquisition, leadership development, organizational effectiveness and people strategy.</p>
+            <p className="about-paragraph">With a passion for building human-centric organizations, he works towards creating workplaces where people thrive and businesses grow, and gives his time to Rotary and community service in Hyderabad.</p>
+            <blockquote className="hm-about-quote">“Great organizations are built by great people.”</blockquote>
+            <ul className="hm-competencies">
+              {COMPETENCIES.map(([Icon, t, d]) => (
+                <li key={t}>
+                  <span className="hm-comp-ico" aria-hidden="true"><Icon size={20} sw={1.8} /></span>
+                  <span><strong>{t}</strong>{d}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="about-actions">
+              <Link to="/about" className="btn btn-brown-pill"><span>Know More About Me</span><Arrow /></Link>
+              <button type="button" className="btn btn-glass-dark btn-quick-bio" id="quickBioBtn" onClick={() => setBioOpen(true)}><span>Quick Bio</span></button>
             </div>
           </div>
         </div>
@@ -151,6 +181,48 @@ export default function Home() {
             action={<ViewAll to="/videos">View All Videos</ViewAll>} />
           <div className="videos-grid-triad">
             {(videos.data?.items || []).map(it => <VideoTile key={it.id} item={it} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="hm-play" id="explore">
+        <div className="content-wrapper">
+          <SectionTitle label="PLAY & EXPLORE" title="Beyond the Books" lead="Test what you know with a free quiz, or look through moments from Rotary and community work." />
+          <div className="hm-play-grid">
+            <article className="hm-quiz-card">
+              <Link to="/quiz" className="hm-quiz-mosaic" tabIndex={-1} aria-hidden="true">
+                {QUIZ_PICS.map(([t, alt]) => <img key={t} src={`/assets/img/quiz/${t}.jpg`} alt={alt} loading="lazy" />)}
+                <span className="hm-quiz-count"><strong>{quizCount || '50+'}</strong>questions</span>
+              </Link>
+              <div className="hm-quiz-body">
+                <span className="hm-eyebrow">Quiz · Free, no sign-up</span>
+                <h3>Test what you know</h3>
+                <p>Multiple-choice and question-and-answer rounds on leadership, Telugu literature, science, mythology, sports and film.</p>
+                <ul className="hm-chips">
+                  {QUIZ_TOPICS.map(([id, l]) => <li key={id}><Link to={`/quiz?topic=${id}`}>{l}</Link></li>)}
+                </ul>
+                <Link to="/quiz" className="btn btn-gold-solid hm-quiz-btn"><span>Start the quiz</span><Arrow /></Link>
+              </div>
+            </article>
+
+            <article className="hm-gallery-card">
+              <div className="hm-gallery-head">
+                <div>
+                  <span className="hm-eyebrow">Gallery</span>
+                  <h3>Moments from the community</h3>
+                </div>
+                <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hm-insta" aria-label="Instagram: @ravindravarmapvs"><Instagram /></a>
+              </div>
+              <div className={`hm-gallery-grid n-${photos.length}`}>
+                {photos.map(it => (
+                  <Link key={it.id} to="/gallery" className="hm-gallery-tile">
+                    <img src={it.image} alt={it.title} loading="lazy" />
+                    <span className="hm-gallery-cap">{it.title}</span>
+                  </Link>
+                ))}
+              </div>
+              <Link to="/gallery" className="link-view-all hm-gallery-link"><span>Open the gallery</span><Arrow size={14} /></Link>
+            </article>
           </div>
         </div>
       </section>
