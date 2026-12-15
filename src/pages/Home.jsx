@@ -165,7 +165,7 @@ export default function Home() {
               <h2 className="section-title-serif">Let's Connect</h2>
               <p className="contact-lead-desc">For collaborations, speaking engagements, feedback or strategic advisory — I'd love to hear from you.</p>
               <ul className="contact-links-list">
-                <li className="contact-row"><div className="contact-icon-frame"><Mail /></div><a href="mailto:connect@pvsravindravarma.in" className="contact-anchor">connect@pvsravindravarma.in</a></li>
+                <li className="contact-row"><div className="contact-icon-frame"><Mail /></div><a href="mailto:contact@ravindravarma.com" className="contact-anchor">contact@ravindravarma.com</a></li>
                 <li className="contact-row"><div className="contact-icon-frame"><Pin /></div><span className="contact-plain-text">Hyderabad, India</span></li>
               </ul>
             </div>

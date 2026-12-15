@@ -21,7 +21,7 @@ export function buildPages(book) {
     ];
   }
   const back = { type: 'back-cover', title: 'About Mr. PVS Ravindra Varma',
-    content: '<p>Mr. PVS Ravindra Varma is a senior HR and organizational development leader with over 25 years of experience guiding enterprises, SMEs and public institutions across India.</p><p class="fb-back-note">To book advisory or keynote sessions: connect@pvsravindravarma.in</p>' };
+    content: '<p>Mr. PVS Ravindra Varma is a senior HR and organizational development leader with over 25 years of experience guiding enterprises, SMEs and public institutions across India.</p><p class="fb-back-note">To book advisory or keynote sessions: contact@ravindravarma.com</p>' };
   return [cover, ...inner, back];
 }
 
