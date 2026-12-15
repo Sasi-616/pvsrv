@@ -21,6 +21,8 @@ const SignInIcon = () => <Svg size={19}><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 
 const ShieldIcon = () => <Svg size={18}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></Svg>;
 const LockIcon = () => <Svg size={18}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></Svg>;
 const ClockIcon = () => <Svg size={18}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>;
+const AlertIcon = () => <Svg size={18}><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16.5h.01" /></Svg>;
+const CheckIcon = () => <Svg size={18}><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></Svg>;
 const ExternalIcon = () => <Svg size={16}><path d="M14 4h6v6" /><path d="M20 4 10 14" /><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></Svg>;
 
 export default function Login() {
@@ -30,6 +32,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState(null);
   const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
   const [savedEmail] = useState(() => { try { return localStorage.getItem(REMEMBER_KEY) || ''; } catch { return ''; } });
   const [remember, setRemember] = useState(Boolean(savedEmail));
   const forgot = useRef(null);
@@ -78,6 +81,9 @@ export default function Login() {
         <div className="lg-visual-copy">
           <p className="lg-visual-title">When people grow,<br />organizations thrive.</p>
           <p className="lg-visual-lead">Publish stories, books, quizzes and videos, and answer every enquiry, all from one studio.</p>
+          <ul className="lg-visual-features">
+            <li>Stories &amp; articles</li><li>Books &amp; reader</li><li>Quizzes</li><li>Enquiries</li>
+          </ul>
         </div>
       </aside>
 
@@ -93,7 +99,12 @@ export default function Login() {
           <h1 className="lg-title">Welcome back</h1>
           <p className="lg-subtitle">Sign in to manage stories, books, quizzes and enquiries.</p>
 
-          {alert && <div id="loginAlert" role="alert" className={`login-alert lg-alert is-${alert.type}`}>{alert.text}</div>}
+          {alert && (
+            <div id="loginAlert" role="alert" className={`login-alert lg-alert is-${alert.type}`}>
+              <span className="lg-alert-icon">{alert.type === 'error' ? <AlertIcon /> : <CheckIcon />}</span>
+              <span>{alert.text}</span>
+            </div>
+          )}
 
           <form id="adminLoginForm" className="lg-form" onSubmit={submit} noValidate>
             <div className="lg-field">
@@ -113,11 +124,14 @@ export default function Login() {
               <div className="lg-input-wrap">
                 <span className="lg-input-icon"><KeyIcon /></span>
                 <input ref={pass} type={show ? 'text' : 'password'} id="adminPassword" name="password" className="lg-input has-toggle"
-                  placeholder="Enter your password" required autoComplete="current-password" />
+                  placeholder="Enter your password" required autoComplete="current-password"
+                  onKeyUp={e => setCaps(e.getModifierState?.('CapsLock') || false)} onKeyDown={e => setCaps(e.getModifierState?.('CapsLock') || false)}
+                  onBlur={() => setCaps(false)} aria-describedby={caps ? 'capsHint' : undefined} />
                 <button type="button" className="lg-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(s => !s)}>
                   {show ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
               </div>
+              {caps && <p className="lg-caps" id="capsHint" role="status"><AlertIcon /> Caps Lock is on</p>}
             </div>
 
             <label className="lg-check">

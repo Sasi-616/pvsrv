@@ -565,3 +565,72 @@ body.login-body {
     animation-duration: 2s;
   }
 }
+
+/* ---------------------------------------------------------------- polish */
+.lg-visual-tag {
+  border-color: rgba(214, 176, 118, 0.7);
+  background: rgba(10, 12, 16, 0.62);
+  color: #f6e3c0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.lg-visual-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-visual-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.4);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.lg-visual-features li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d6b076;
+}
+
+.lg-body { padding: 1.75rem 0 1.5rem; }
+.lg-subtitle { margin-bottom: 1.75rem; }
+.lg-trust { margin-top: 1.9rem; }
+
+.lg-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  animation: lg-alert-in 0.22s ease-out;
+}
+.lg-alert-icon { display: flex; flex: none; margin-top: 0.05rem; }
+.lg-alert.is-error .lg-alert-icon { color: #dc2626; }
+.lg-alert.is-success .lg-alert-icon { color: #16a34a; }
+@keyframes lg-alert-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.lg-caps {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: #b45309;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.lg-caps svg { width: 15px; height: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-alert { animation: none; }
+}
