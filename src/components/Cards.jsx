@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { section, category, typeOf, urls } from '../../shared/registry.js';
 import { fmtDate } from '../lib/format.js';
 import { useVideo } from './VideoPlayer.jsx';
-import { BookOpen, Play, UpRight, Youtube } from './Icons.jsx';
-import { BookCover, VideoThumb, ArticleThumb } from './Covers.jsx';
+import { BookOpen, Play, UpRight, Youtube, Bag, Mail } from './Icons.jsx';
+import { BookCover, VideoThumb, ArticleThumb, pick } from './Covers.jsx';
 
 const VERB = { article: 'Read Article', story: 'Read Story', event: 'View Details', profile: 'View Profile', gallery: 'View', video: 'Watch Video' };
 
@@ -143,26 +143,36 @@ export function BookTile({ book }) {
 /** Full catalogue card for the books page. */
 export function BookCard({ book }) {
   const published = book.status === 'published';
+  const pages = book.pages ? (/^\d+$/.test(String(book.pages).trim()) ? `${book.pages} pages` : book.pages) : '';
+  const sub = [book.category || (published ? 'Published' : 'Upcoming'), pages].filter(Boolean).join(' · ');
+  const [a, b] = pick(book.slug || book.title);
+  const order = book.buyUrl && published
+    ? { href: book.buyUrl, label: 'Buy a copy', ext: true }
+    : { href: `/contact?subject=${encodeURIComponent((published ? 'Order: ' : 'Notify me: ') + book.title)}`, label: published ? 'Order a copy' : 'Notify me when it is out' };
   return (
-    <article className="book-full-card" data-book-key={book.slug}>
-      <div className="book-full-cover-stage">
-        <BookCover book={book} className="book-full-cover-img" />
+    <article className="book-full-card bkg-card" data-book-key={book.slug} style={{ '--bk-a': a, '--bk-b': b }}>
+      <div className="bkg-stage" aria-hidden="true">
+        {book.cover && <img className="bkg-bg" src={book.cover} alt="" loading="lazy" />}
+        <span className="bkg-glow" />
       </div>
-      <div className="book-full-info">
-        <div className="book-meta-tags">
-          <span className="tag-badge">{book.category || (published ? 'Published' : 'Upcoming')}</span>
-          {book.pages && <span className="tag-pages">{/^\d+$/.test(String(book.pages).trim()) ? `${book.pages} Pages` : book.pages}</span>}
-          {!published && <span className="tag-pages">Coming soon</span>}
+      <Link to={urls.book(book.slug)} className="bkg-cover-link" aria-label={`${book.title}: details`}>
+        <BookCover book={book} className="book-full-cover-img bkg-cover" />
+      </Link>
+      {!published && <span className="bkg-flag">Coming soon</span>}
+      <div className="bkg-glass">
+        <div className="bkg-head">
+          <div className="bkg-head-text">
+            <h3 className="book-full-title bkg-title"><Link to={urls.book(book.slug)}>{book.title}</Link></h3>
+            <span className="bkg-sub">{sub}</span>
+          </div>
+          <Link to={urls.book(book.slug)} className="bkg-go" aria-label={`View details: ${book.title}`} title="View details"><UpRight /></Link>
         </div>
-        <h3 className="book-full-title">{book.title}</h3>
-        <p className="book-full-desc">{book.synopsis || book.subtitle}</p>
-        {book.points.length > 0 && <div className="book-full-points">{book.points.slice(0, 3).map(p => <div className="bf-point" key={p}>✓ {p}</div>)}</div>}
-        <div className="book-card-actions">
-          <Link to={urls.reader(book.slug)} className="btn btn-gold-solid btn-sm"><BookOpen /> <span>Read in 3D</span></Link>
-          {book.buyUrl && published
-            ? <a href={book.buyUrl} target="_blank" rel="noopener noreferrer" className="btn btn-brown-pill btn-sm">Buy Copy</a>
-            : <Link to={`/contact?subject=${encodeURIComponent((published ? 'Order: ' : 'Notify me: ') + book.title)}`} className="btn btn-brown-pill btn-sm">{published ? 'Order Copy' : 'Notify Me'}</Link>}
-          <Link className="btn-link-detail" to={urls.book(book.slug)}>View Details →</Link>
+        {(book.synopsis || book.subtitle) && <p className="bkg-desc">{book.synopsis || book.subtitle}</p>}
+        <div className="bkg-foot">
+          <Link to={urls.reader(book.slug)} className="bkg-read"><BookOpen /><span>Read in 3D</span></Link>
+          {order.ext
+            ? <a href={order.href} target="_blank" rel="noopener noreferrer" className="bkg-round" aria-label={order.label} title={order.label}><Bag /></a>
+            : <Link to={order.href} className="bkg-round" aria-label={order.label} title={order.label}>{published ? <Bag /> : <Mail size={15} />}</Link>}
         </div>
       </div>
     </article>

@@ -12,7 +12,7 @@ const PALETTES = [
   ['#3a2a4a', '#1b1324']  // plum
 ];
 
-function pick(key = '') {
+export function pick(key = '') {
   let h = 0;
   for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return PALETTES[h % PALETTES.length];
