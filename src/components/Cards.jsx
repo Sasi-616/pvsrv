@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { section, category, typeOf, urls } from '../../shared/registry.js';
 import { fmtDate } from '../lib/format.js';
 import { useVideo } from './VideoPlayer.jsx';
-import { BookOpen, Play } from './Icons.jsx';
+import { BookOpen, Play, UpRight, Youtube } from './Icons.jsx';
 import { BookCover, VideoThumb, ArticleThumb } from './Covers.jsx';
 
 const VERB = { article: 'Read Article', story: 'Read Story', event: 'View Details', profile: 'View Profile', gallery: 'View', video: 'Watch Video' };
@@ -96,18 +96,27 @@ export function VideoTile({ item }) {
 export function VideoCard({ item }) {
   const play = useVideo();
   const cat = category(section('videos'), item.category);
+  const sub = [cat?.title, item.readTime].filter(Boolean).join(' · ');
   return (
-    <article className="video-archive-card" data-video-id={item.slug}>
-      <div className="vac-thumb-box">
-        <VideoThumb item={item} className="vac-img" />
-        <button className="vac-play-overlay" aria-label={`Play: ${item.title}`} onClick={() => play(item)}><Play size={28} /></button>
-        {item.readTime && <span className="vac-duration">{item.readTime}</span>}
-      </div>
-      <div className="vac-info">
-        {cat && <span className="vac-cat-tag">{cat.title}</span>}
-        <h3 className="vac-title">{item.title}</h3>
-        <p className="vac-desc">{item.excerpt}</p>
-        <button className="vac-watch-btn" onClick={() => play(item)}>Watch Now →</button>
+    <article className="video-archive-card vg-card" data-video-id={item.slug}>
+      <VideoThumb item={item} className="vg-img" />
+      <span className="vg-shade" aria-hidden="true" />
+      <button type="button" className="vg-play" aria-label={`Play: ${item.title}`} onClick={() => play(item)}><Play size={20} /></button>
+      <div className="vg-glass">
+        <div className="vg-head">
+          <div className="vg-head-text">
+            <h3 className="vg-title">{item.title}</h3>
+            {sub && <span className="vg-sub">{sub}</span>}
+          </div>
+          <button type="button" className="vg-go" aria-label={`Open: ${item.title}`} onClick={() => play(item)}><UpRight /></button>
+        </div>
+        {item.excerpt && <p className="vg-desc">{item.excerpt}</p>}
+        <div className="vg-foot">
+          <button type="button" className="vac-watch-btn vg-watch" onClick={() => play(item)}><Play size={12} /><span>Watch now</span></button>
+          {item.videoUrl && /youtu/.test(item.videoUrl) && (
+            <a className="vg-round" href={item.videoUrl} target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube" title="Watch on YouTube"><Youtube /></a>
+          )}
+        </div>
       </div>
     </article>
   );

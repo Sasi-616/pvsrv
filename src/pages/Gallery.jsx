@@ -5,7 +5,7 @@ import { useApi, usePageMeta } from '../lib/hooks.js';
 import { Spinner, ErrorNote } from '../components/Blocks.jsx';
 import { EmptyState, itemHref } from '../components/Cards.jsx';
 import Listing from '../components/Listing.jsx';
-import { Arrow, Expand, Instagram } from '../components/Icons.jsx';
+import { Arrow, Expand, Instagram, UpRight } from '../components/Icons.jsx';
 import '../styles/about.css';
 import '../styles/gallery.css';
 
@@ -110,20 +110,20 @@ export default function Gallery() {
               render={(it, i, shown) => (
                 <button type="button" className={`gl-card is-${it.category}`} key={it.id}
                   onClick={() => setOpen({ list: shown, index: i })} aria-label={`View photo: ${it.title}`}>
-                  <span className="gl-card-media">
-                    <img src={it.image} alt={it.title} loading="lazy" />
-                    <span className="gl-card-zoom" aria-hidden="true"><Expand /></span>
-                  </span>
-                  <span className="gl-card-body">
-                    <span className="gl-card-meta">
-                      <span className="gl-card-cat">{catTitle(it.category)}</span>
-                      {it.date && <span className="gl-card-date">{fmtDate(it.date)}</span>}
+                  <img className="gl-card-img" src={it.image} alt={it.title} loading="lazy" />
+                  <span className="gl-card-shade" aria-hidden="true" />
+                  <span className="gl-glass">
+                    <span className="gl-glass-head">
+                      <span className="gl-glass-text">
+                        <span className="gl-card-title">{it.title}</span>
+                        <span className="gl-card-sub">{[catTitle(it.category), fmtDate(it.date)].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <span className="gl-glass-go" aria-hidden="true"><UpRight /></span>
                     </span>
-                    <span className="gl-card-title">{it.title}</span>
                     {it.excerpt && <span className="gl-card-text">{it.excerpt}</span>}
-                    <span className="gl-card-foot">
-                      <span className="gl-card-tags">{tagsOf(it).slice(0, 2).map(t => <span key={t}>{t}</span>)}</span>
-                      <span className="gl-card-view">View <Arrow size={13} /></span>
+                    <span className="gl-glass-foot">
+                      <span className="gl-round" aria-hidden="true"><Expand size={14} /></span>
+                      {tagsOf(it).slice(0, 2).map(t => <span className="gl-chip" key={t}>{t}</span>)}
                     </span>
                   </span>
                 </button>
