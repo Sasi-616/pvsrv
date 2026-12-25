@@ -1,0 +1,142 @@
+/* =========================================================================
+   Community page (hero collage from gallery.css, channel cards from
+   stories.css, heads and archive from blogs.css, hero/metrics/CTA from about.css)
+   ========================================================================= */
+
+.cm-hero { padding-bottom: 8.5rem; }
+
+/* ---------------------------------------------------------------- his Rotary role */
+.cm-role { padding: 5rem 0 1rem; }
+.cm-role-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4rem; }
+.cm-role-photo { position: relative; margin: 0; }
+.cm-role-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 30px 60px -32px rgba(15, 23, 42, 0.5);
+}
+.cm-role-photo figcaption {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.cm-role-text > p { margin: 0 0 1.5rem; color: #475467; font-size: 1rem; line-height: 1.75; }
+.cm-roles { display: grid; gap: 0.75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.cm-roles li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid #ece5d8;
+  border-radius: 16px;
+  background: #fff;
+  color: #9a6b1f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cm-roles strong { display: block; margin-bottom: 0.15rem; color: #0f172a; font-size: 0.98rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.cm-role-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e6c48c;
+}
+.cm-fourway {
+  padding: 1.25rem 1.4rem;
+  border-radius: 18px;
+  background: #0f172a;
+  color: rgba(255, 255, 255, 0.7);
+}
+.cm-fourway-head { color: #e6c48c; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.cm-fourway p { margin: 0.5rem 0 0.6rem; font-size: 0.9rem; font-style: italic; }
+.cm-fourway ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; counter-reset: fw; }
+.cm-fourway li { display: flex; align-items: flex-start; gap: 0.55rem; color: #fff; font-size: 0.9rem; font-weight: 600; line-height: 1.4; counter-increment: fw; }
+.cm-fourway li::before {
+  content: counter(fw);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #caa05b;
+  color: #14110a;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* ---------------------------------------------------------------- channels: three cards, first one wide */
+.cm-col-grid > :first-child { grid-column: 1 / -1; min-height: 380px; }
+.cm-col-grid > :first-child .st-col-title { font-size: 2rem; }
+.cm-col-grid > :first-child > img { object-position: 50% 30%; }
+.cm-col-grid .st-col-shade { background: linear-gradient(0deg, rgba(10, 12, 18, 0.96) 0%, rgba(10, 12, 18, 0.86) 55%, rgba(10, 12, 18, 0.3) 100%); }
+
+/* ---------------------------------------------------------------- recent moments */
+.cm-moments { padding: 5rem 0 0; }
+.cm-moments-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.cm-moments-head .bl-head { margin: 0; }
+.cm-moment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.cm-moment-grid.n-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cm-moment-grid.n-1, .cm-moment-grid.n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cm-moment {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3.2;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #eee6d8;
+}
+.cm-moment img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 0.6s ease; }
+.cm-moment:hover img { transform: scale(1.05); }
+.cm-moment:focus-visible { outline: 3px solid #caa05b; outline-offset: 3px; }
+.cm-moment-cap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2.25rem 0.9rem 0.75rem;
+  background: linear-gradient(0deg, rgba(10, 12, 18, 0.85), transparent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1100px) {
+  .cm-role-grid { gap: 3rem; }
+  .cm-moment-grid.n-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .cm-role-grid { grid-template-columns: minmax(0, 1fr); }
+  .cm-role-photo { max-width: 560px; }
+  .cm-col-grid > :first-child { min-height: 340px; }
+}
+@media (max-width: 640px) {
+  .cm-hero { padding-bottom: 6.5rem; }
+  .cm-role, .cm-moments { padding-top: 3.5rem; }
+  .cm-fourway ol { grid-template-columns: minmax(0, 1fr); }
+  .cm-col-grid > :first-child { min-height: 300px; }
+  .cm-col-grid > :first-child .st-col-title { font-size: 1.45rem; }
+  .cm-moment-grid, .cm-moment-grid.n-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .cm-moment { border-radius: 14px; }
+  .cm-moment-cap { padding: 1.5rem 0.6rem 0.5rem; font-size: 0.74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-moment img { transition: none; }
+}
