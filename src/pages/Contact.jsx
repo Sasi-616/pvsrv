@@ -24,6 +24,14 @@ const TOPICS = [
   ['media', 'Media or panel']
 ];
 
+/** Photo cards for the main ways to work together; each one fills in the form. */
+const WAYS = [
+  ['keynote', 'Keynotes & talks', 'Conferences, leadership summits, campus and Rotary events.', '/assets/img/publications/thought-leadership.jpg'],
+  ['advisory', 'HR & culture advisory', 'People strategy, culture and organisation design for growing companies.', '/assets/img/quiz/corporate.jpg'],
+  ['coaching', 'Executive coaching', 'One-to-one work with founders and senior leaders.', '/assets/img/knowledge/interview-skills.jpg'],
+  ['media', 'Media, panels & workshops', 'Interviews, panel discussions and team workshops.', '/assets/img/knowledge/corporate-training.jpg']
+];
+
 const STEPS = [
   ['Your message arrives', "It goes straight to Mr. Varma's office, not a shared inbox."],
   ['We reply within 1 business day', 'With questions, availability, or a time to talk.'],
@@ -75,7 +83,8 @@ export default function Contact() {
       <section className="ct-banner">
         <img className="ct-banner-img" src="/assets/img/hero-1672.jpg" srcSet="/assets/img/hero-960.jpg 960w, /assets/img/hero-1672.jpg 1672w" sizes="100vw" alt="" fetchPriority="high" />
         <div className="ct-banner-shade" aria-hidden="true" />
-        <div className="content-wrapper ct-banner-inner">
+        <div className="content-wrapper ct-banner-inner ct-banner-split">
+          <div>
           <p className="ct-eyebrow"><span aria-hidden="true" />Contact · Hyderabad, India</p>
           <h1 className="ct-banner-title">Let's start a<br />conversation.</h1>
           <p className="ct-banner-lead">
@@ -88,6 +97,41 @@ export default function Contact() {
             </a>
             <a href={`mailto:${EMAIL}`} className="ct-btn-outline">Email the office</a>
           </div>
+          </div>
+          <figure className="ct-portrait">
+            <img src="/assets/ravindravarma.jpeg" alt="Mr. PVS Ravindra Varma" width="1080" height="1347" />
+            <figcaption>
+              <strong>PVS Ravindra Varma</strong>
+              <span>HR &amp; OD strategist · Speaker · Author</span>
+            </figcaption>
+            <span className={`ct-portrait-chip${officeOpen ? ' is-open' : ''}`}><span className="ct-open-dot" />{officeOpen ? 'Office open now' : 'Office closed now'}</span>
+            <span className="ct-portrait-mail"><Mail size={15} /> Replies within 1 business day</span>
+          </figure>
+        </div>
+      </section>
+
+      <section className="ct-ways" aria-labelledby="ctWaysTitle">
+        <div className="content-wrapper">
+          <div className="ct-ways-head">
+            <span className="section-label-gold">Ways to work together</span>
+            <h2 id="ctWaysTitle" className="ct-ways-title">What would you like to plan?</h2>
+            <p>Pick one and the enquiry form below is filled in for you.</p>
+          </div>
+          <ul className="ct-ways-grid">
+            {WAYS.map(([id, title, text, img]) => (
+              <li key={id}>
+                <button type="button" className={`ct-way${topic === id ? ' is-on' : ''}`} onClick={() => pickTopic(id)} aria-pressed={topic === id}>
+                  <img src={img} alt="" loading="lazy" />
+                  <span className="ct-way-shade" aria-hidden="true" />
+                  <span className="ct-way-body">
+                    <strong>{title}</strong>
+                    <span>{text}</span>
+                    <span className="ct-way-go">{topic === id ? 'Selected' : 'Enquire'} <Arrow size={14} /></span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
