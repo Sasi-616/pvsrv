@@ -13,6 +13,8 @@ const niceTitle = m => {
   const t = String(m.title || '').trim();
   return /^(img|dsc|pxl|screenshot|whatsapp|image|photo|scan|document|file)[\s_-]?\d*/i.test(t) || /^[\d\s_.-]+$/.test(t) ? '' : t;
 };
+// A file that the "Show on website" button applies to (not live, not inside someone else's post or book)
+const publishable = m => !live(m) && !(m.usedIn && m.usedIn.id !== `gal-${m.id}` && m.usedIn.id !== `bk-${m.id}`);
 // Where a used file lives on the public site
 const publicHref = u => u.type === 'book' ? `/books/${encodeURIComponent(u.slug)}`
   : u.section === 'gallery' ? '/gallery' : `/${u.section}/${u.category}/${encodeURIComponent(u.slug)}`;
@@ -93,6 +95,87 @@ function PublishForm({ file, onDone, onCancel }) {
   );
 }
 
+/** Publishes many files at once: images to one Gallery section, PDFs as books. */
+function BulkPublishForm({ files, onDone, onCancel }) {
+  const { toast } = useStudio();
+  const [titles, setTitles] = useState(() => Object.fromEntries(files.map(m => [m.id, niceTitle(m) || m.title || ''])));
+  const [category, setCategory] = useState(GALLERY_CATS[0].id);
+  const [status, setStatus] = useState('published');
+  const [progress, setProgress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const images = files.filter(m => m.kind !== 'pdf').length;
+  const pdfs = files.length - images;
+  const save = async e => {
+    e.preventDefault();
+    setBusy(true);
+    const failed = [];
+    for (let i = 0; i < files.length; i++) {
+      const m = files[i];
+      setProgress(`Saving ${i + 1} of ${files.length}…`);
+      try {
+        await api('/api/media?id=' + encodeURIComponent(m.id), {
+          method: 'PUT',
+          body: { target: m.kind === 'pdf' ? 'book' : 'gallery', title: (titles[m.id] || '').trim(), category, excerpt: m.description || '', status }
+        });
+      } catch (err) { failed.push({ m, err }); }
+    }
+    setBusy(false); setProgress('');
+    const ok = files.length - failed.length;
+    if (failed.length) toast(`${ok} saved. ${failed.length} could not be saved: ${failed[0].err.message}`, 'error');
+    else toast(status === 'published' ? `${ok} file${ok === 1 ? '' : 's'} now on the website.` : `${ok} file${ok === 1 ? '' : 's'} saved as hidden drafts.`);
+    onDone(failed.map(f => f.m.id));
+  };
+  return (
+    <form className="sp-dialog-form" onSubmit={save} noValidate>
+      <div className="sp-dialog-body sp-bulk">
+        <p className="sp-help">
+          {images ? `${images} photo${images === 1 ? '' : 's'} go${images === 1 ? 'es' : ''} in the Gallery. ` : ''}
+          {pdfs ? `${pdfs} PDF${pdfs === 1 ? '' : 's'} go${pdfs === 1 ? 'es' : ''} on the Books page with the 3D reader. ` : ''}
+          Check the titles; you can change each one later.
+        </p>
+        <div className="sp-bulk-opts">
+          {images > 0 && (
+            <div className="sp-field">
+              <label className="form-label" htmlFor="bulkCategory">Gallery section for the photos</label>
+              <select className="admin-input" id="bulkCategory" value={category} onChange={e => setCategory(e.target.value)}>
+                {GALLERY_CATS.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+              </select>
+            </div>
+          )}
+          <div className="sp-field">
+            <span className="form-label">Visibility</span>
+            <div className="sp-seg" role="radiogroup" aria-label="Visibility">
+              <label className={status === 'published' ? 'is-on' : ''}><input type="radio" name="bulkStatus" checked={status === 'published'} onChange={() => setStatus('published')} />Live on the website</label>
+              <label className={status === 'draft' ? 'is-on' : ''}><input type="radio" name="bulkStatus" checked={status === 'draft'} onChange={() => setStatus('draft')} />Hidden drafts</label>
+            </div>
+          </div>
+        </div>
+        <ul className="sp-bulk-list">
+          {files.map(m => (
+            <li key={m.id}>
+              <span className="sp-bulk-thumb">
+                {m.kind === 'pdf' ? (m.coverUrl ? <img src={m.coverUrl} alt="" /> : <IconFile size={20} />) : <img src={m.url} alt="" loading="lazy" />}
+              </span>
+              <label className="sp-bulk-title">
+                <small>{m.kind === 'pdf' ? `Book${m.pages ? ` · ${m.pages} pages` : ''}` : 'Photo'}</small>
+                <input className="admin-input" data-bulk-title={m.id} value={titles[m.id]} placeholder={m.title}
+                  onChange={e => setTitles(t => ({ ...t, [m.id]: e.target.value }))} aria-label={`Title for ${m.title}`} />
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="sp-dialog-foot">
+        <span className="sp-help" role="status">{progress}</span>
+        <button type="button" className="sp-btn sp-btn-ghost" onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="submit" className="sp-btn sp-btn-primary" id="bulkSubmit" disabled={busy}>
+          <IconCheck size={16} /><span>{busy ? 'Saving…' : status === 'published' ? `Publish ${files.length}` : `Save ${files.length} drafts`}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function Media() {
   const { toast, refreshStatus } = useStudio();
   const { data, error, loading, reload } = useAdmin('/api/media');
@@ -107,11 +190,18 @@ export default function Media() {
   const [drag, setDrag] = useState(false);
   const [copied, setCopied] = useState(null);
   const [publishing, setPublishing] = useState(null);
+  const [sel, setSel] = useState(() => new Set());
+  const [bulk, setBulk] = useState(null);
   const input = useRef(null);
   const media = data?.media || [];
   const waiting = media.filter(m => !live(m)).length;
   const list = useMemo(() => media.filter(m => (kind === 'all' || (kind === 'waiting' ? !live(m) : m.kind === kind)) &&
     (!q || `${m.title} ${m.category || ''} ${m.description || ''}`.toLowerCase().includes(q.toLowerCase()))), [media, kind, q]);
+  const canPick = list.filter(publishable);
+  const picked = media.filter(m => sel.has(m.id) && publishable(m));
+  const allPicked = canPick.length > 0 && canPick.every(m => sel.has(m.id));
+  const toggle = id => setSel(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleAll = () => setSel(p => { const n = new Set(p); canPick.forEach(m => (allPicked ? n.delete(m.id) : n.add(m.id))); return n; });
   const totalSize = media.reduce((n, m) => n + (m.size || 0), 0);
 
   useEffect(() => {
@@ -208,6 +298,23 @@ export default function Media() {
           ]} />
           <div className="sp-toolbar-right"><SearchBox value={q} onChange={setQ} placeholder="Search files…" label="Search files" /></div>
         </div>
+        {canPick.length > 0 && (
+          <div className={`sp-bulkbar${picked.length ? ' is-on' : ''}`} id="mediaBulkBar">
+            <label className="sp-check">
+              <input type="checkbox" id="mediaSelectAll" checked={allPicked} onChange={toggleAll} />
+              <span>{allPicked ? 'Unselect all' : `Select all ${canPick.length} not on the website`}</span>
+            </label>
+            {picked.length > 0 && (
+              <div className="sp-bulkbar-actions">
+                <span className="sp-bulkbar-count">{picked.length} selected</span>
+                <button type="button" className="sp-btn sp-btn-ghost sp-btn-sm" onClick={() => setSel(new Set())}>Clear</button>
+                <button type="button" className="sp-btn sp-btn-primary sp-btn-sm" id="bulkPublishBtn" onClick={() => setBulk(picked)}>
+                  <IconUpload size={14} /><span>Show {picked.length} on website</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <div className="studio-media-grid sp-media-grid" id="mediaGrid">
           {loading && <div className="span-all"><Empty>Loading files…</Empty></div>}
           {error && <div className="span-all"><Empty title="Could not load files">{error.message}</Empty></div>}
@@ -217,7 +324,12 @@ export default function Media() {
             </div>
           )}
           {list.map(m => (
-            <div className="studio-media-card sp-media-card" key={m.id}>
+            <div className={`studio-media-card sp-media-card${sel.has(m.id) && publishable(m) ? ' is-picked' : ''}`} key={m.id}>
+              {publishable(m) && (
+                <label className="sp-media-check" title="Select">
+                  <input type="checkbox" data-select-media={m.id} checked={sel.has(m.id)} onChange={() => toggle(m.id)} aria-label={`Select ${m.title}`} />
+                </label>
+              )}
               <a className={`sp-media-thumb${m.kind === 'image' ? ' is-image' : ''}`} href={m.url} target="_blank" rel="noopener" aria-label={`Open ${m.title}`}>
                 {m.kind === 'image' ? <img src={m.url} alt={m.title} loading="lazy" />
                   : m.coverUrl ? <img src={m.coverUrl} alt={m.title} loading="lazy" /> : <IconFile size={30} />}
@@ -265,6 +377,12 @@ export default function Media() {
         title={publishing?.kind === 'pdf' ? 'Put this PDF on the website as a book' : 'Put this photo in the Gallery'}
         lead={publishing?.kind === 'pdf' ? 'Visitors can read it with the 3D page-turning reader.' : 'Visitors see it in the Gallery and can open it full size.'}>
         {publishing && <PublishForm file={publishing} onCancel={() => setPublishing(null)} onDone={() => { setPublishing(null); reload(); refreshStatus(); }} />}
+      </StudioDialog>
+      <StudioDialog id="bulkPublishDialog" open={Boolean(bulk)} onClose={() => setBulk(null)}
+        title={bulk ? `Put ${bulk.length} file${bulk.length === 1 ? '' : 's'} on the website` : ''}
+        lead="Photos go in the Gallery; PDFs become books with the 3D reader.">
+        {bulk && <BulkPublishForm files={bulk} onCancel={() => setBulk(null)}
+          onDone={failedIds => { setBulk(null); setSel(new Set(failedIds)); reload(); refreshStatus(); }} />}
       </StudioDialog>
     </section>
   );

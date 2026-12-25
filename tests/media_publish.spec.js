@@ -64,3 +64,38 @@ test('Uploaded files show whether they are on the website, and go live with one 
   expect((await v.request.get('/read/' + book.slug)).status()).toBe(200);
   await visitor.close();
 });
+
+test('Several uploads can be put on the website at once', async ({ browser }) => {
+  const admin = await browser.newContext({ storageState: ADMIN_STATE });
+  const page = await admin.newPage();
+  const id = uid();
+  const names = [['a.png', 'image/png', PNG, 'Camp one ' + id], ['b.png', 'image/png', PNG, 'Camp two ' + id], ['c.pdf', 'application/pdf', PDF, 'Handbook ' + id]];
+  const ids = [];
+  for (const [name, mimeType, buffer, title] of names) {
+    const r = await admin.request.post('/api/media', { multipart: { file: { name, mimeType, buffer }, title } });
+    expect(r.status()).toBe(201);
+    ids.push((await r.json()).media.id);
+  }
+
+  await page.goto('/admin/media?show=waiting');
+  await expect(page.locator('#mediaSelectAll')).toBeVisible();
+  for (const mid of ids) await page.locator(`[data-select-media="${mid}"]`).check();
+  await expect(page.locator('#bulkPublishBtn')).toHaveText(/Show 3 on website/);
+  await page.locator('#bulkPublishBtn').click();
+  await expect(page.locator(`[data-bulk-title="${ids[0]}"]`)).toHaveValue('Camp one ' + id);
+  await page.locator(`[data-bulk-title="${ids[2]}"]`).fill('Team Handbook ' + id);
+  await page.locator('#bulkCategory').selectOption('events');
+  await page.locator('#bulkSubmit').click();
+  await expect(page.locator('#bulkPublishDialog')).toBeHidden();
+  await expect(page.locator('.studio-media-card', { hasText: id })).toHaveCount(0);
+  await admin.close();
+
+  const visitor = await browser.newContext();
+  const v = await visitor.newPage();
+  await v.goto('/gallery');
+  await expect(v.locator('.gl-card', { hasText: 'Camp one ' + id })).toBeVisible();
+  await expect(v.locator('.gl-card', { hasText: 'Camp two ' + id })).toBeVisible();
+  await v.goto('/books');
+  await expect(v.locator('body')).toContainText('Team Handbook ' + id);
+  await visitor.close();
+});

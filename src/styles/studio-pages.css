@@ -2262,3 +2262,29 @@ body.admin-body .db-stats .st-stat-go { position: absolute; top: 1.1rem; right: 
   .sp-dialog-body.sp-publish { grid-template-columns: minmax(0, 1fr); }
   .sp-publish-preview img { max-height: 180px; }
 }
+
+/* Bulk "Show on website" */
+.sp-media-card { position: relative; }
+.sp-media-check {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 9px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18); cursor: pointer;
+}
+.sp-media-check input { width: 17px; height: 17px; margin: 0; accent-color: var(--st-ink); cursor: pointer; }
+.sp-media-card.is-picked { border-color: var(--st-ink); box-shadow: 0 0 0 2px var(--st-ink); }
+.sp-bulkbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+  margin: 0 1.25rem 0.25rem; padding: 0.6rem 0.9rem; border: 1px dashed var(--st-line-strong); border-radius: 12px;
+}
+.sp-bulkbar.is-on { border-style: solid; border-color: var(--st-ink); background: rgba(15, 23, 42, 0.03); position: sticky; top: 0.5rem; z-index: 5; backdrop-filter: blur(6px); }
+.sp-bulkbar-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.sp-bulkbar-count { font-weight: 700; font-size: 0.88rem; margin-right: 0.25rem; }
+.sp-dialog-body.sp-bulk { display: grid; gap: 1rem; }
+.sp-bulk-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.sp-bulk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-height: 46vh; overflow: auto; }
+.sp-bulk-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.45rem; border: 1px solid var(--st-line); border-radius: 10px; }
+.sp-bulk-thumb { flex: 0 0 52px; height: 52px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--st-line); }
+.sp-bulk-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sp-bulk-title { flex: 1; min-width: 0; display: grid; gap: 0.2rem; }
+.sp-bulk-title small { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; }
+.sp-dialog-foot .sp-help[role="status"] { margin-right: auto; }
