@@ -1,14 +1,103 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, useAdmin, useStudio, PanelHeader, uploadAny, Tabs, SearchBox, Empty, MiniStat, relTime } from './lib.jsx';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api, useAdmin, useStudio, PanelHeader, uploadAny, Tabs, SearchBox, Empty, MiniStat, relTime, StudioDialog } from './lib.jsx';
+import { section } from '../../shared/registry.js';
 import { fmtSize } from '../lib/format.js';
 import { IconTrash, IconUpload, IconCopy, IconCheck, IconExternal, IconImage, IconFile, IconClose } from './icons.jsx';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf';
+const GALLERY_CATS = section('gallery').categories;
+const live = m => m.usedIn?.status === 'published';
+// Filenames like "IMG_2041" or "WhatsApp Image 2026-12-20 at 10.15" make poor titles
+const niceTitle = m => {
+  const t = String(m.title || '').trim();
+  return /^(img|dsc|pxl|screenshot|whatsapp|image|photo|scan|document|file)[\s_-]?\d*/i.test(t) || /^[\d\s_.-]+$/.test(t) ? '' : t;
+};
+// Where a used file lives on the public site
+const publicHref = u => u.type === 'book' ? `/books/${encodeURIComponent(u.slug)}`
+  : u.section === 'gallery' ? '/gallery' : `/${u.section}/${u.category}/${encodeURIComponent(u.slug)}`;
+
+/** Puts an image in the Gallery, or a PDF on the Books page with the 3D reader. */
+function PublishForm({ file, onDone, onCancel }) {
+  const { toast } = useStudio();
+  const isPdf = file.kind === 'pdf';
+  const ownDraft = file.usedIn && (file.usedIn.id === `gal-${file.id}` || file.usedIn.id === `bk-${file.id}`);
+  const [f, setF] = useState({
+    title: (ownDraft && file.usedIn.title) || niceTitle(file),
+    category: (ownDraft && file.usedIn.category) || GALLERY_CATS[0].id,
+    excerpt: file.description || '',
+    status: 'published'
+  });
+  const [busy, setBusy] = useState(false);
+  const set = (k, v) => setF(p => ({ ...p, [k]: v }));
+  const save = async e => {
+    e.preventDefault();
+    if (!f.title.trim()) { toast('Give it a title.', 'error'); return; }
+    setBusy(true);
+    try {
+      const r = await api('/api/media?id=' + encodeURIComponent(file.id), {
+        method: 'PUT', body: { target: isPdf ? 'book' : 'gallery', title: f.title.trim(), category: f.category, excerpt: f.excerpt.trim(), status: f.status }
+      });
+      toast(f.status === 'published'
+        ? (isPdf ? 'Published. The book is live on the Books page with the 3D reader.' : 'Published. The photo is live in the Gallery.')
+        : 'Saved as a hidden draft.');
+      onDone(r);
+    } catch (err) { toast(err.message, 'error'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form className="sp-dialog-form" onSubmit={save} noValidate>
+      <div className="sp-dialog-body sp-publish">
+      <div className="sp-publish-preview">
+        {isPdf ? (file.coverUrl ? <img src={file.coverUrl} alt="" /> : <IconFile size={34} />) : <img src={file.url} alt="" />}
+        <small>{isPdf ? `PDF${file.pages ? ` · ${file.pages} pages` : ''}` : 'Image'} · {fmtSize(file.size || 0)}</small>
+      </div>
+      <div className="sp-publish-fields">
+        <div className="sp-field">
+          <label className="form-label" htmlFor="pubTitle">{isPdf ? 'Book title' : 'Photo title'}</label>
+          <input className="admin-input sp-input-lg" id="pubTitle" value={f.title} onChange={e => set('title', e.target.value)} required autoFocus
+            placeholder={isPdf ? 'e.g. Leading with Empathy' : 'e.g. Rotary blood donation camp'} />
+        </div>
+        {!isPdf && (
+          <div className="sp-field">
+            <label className="form-label" htmlFor="pubCategory">Gallery section</label>
+            <select className="admin-input" id="pubCategory" value={f.category} onChange={e => set('category', e.target.value)}>
+              {GALLERY_CATS.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </select>
+          </div>
+        )}
+        <div className="sp-field">
+          <label className="form-label" htmlFor="pubExcerpt">{isPdf ? 'Short description of the book' : 'Caption'} <span className="sp-optional">optional</span></label>
+          <textarea className="admin-input" id="pubExcerpt" rows={isPdf ? 4 : 3} value={f.excerpt} onChange={e => set('excerpt', e.target.value)}
+            placeholder={isPdf ? 'A few lines shown on the book page' : 'Where and when it was taken, who is in it'} />
+        </div>
+        <div className="sp-field">
+          <span className="form-label">Visibility</span>
+          <div className="sp-seg" role="radiogroup" aria-label="Visibility">
+            <label className={f.status === 'published' ? 'is-on' : ''}><input type="radio" name="pubStatus" checked={f.status === 'published'} onChange={() => set('status', 'published')} />Live on the website</label>
+            <label className={f.status === 'draft' ? 'is-on' : ''}><input type="radio" name="pubStatus" checked={f.status === 'draft'} onChange={() => set('status', 'draft')} />Hidden draft</label>
+          </div>
+        </div>
+        <p className="sp-help">{isPdf
+          ? 'It appears on the Books page and opens in the 3D page-turning reader. Add chapters, a buy link or a different cover later under Books.'
+          : 'It appears in the Gallery, where visitors can open it full size.'}</p>
+      </div>
+      </div>
+      <div className="sp-dialog-foot">
+        <button type="button" className="sp-btn sp-btn-ghost" onClick={onCancel}>Cancel</button>
+        <button type="submit" className="sp-btn sp-btn-primary" id="pubSubmit" disabled={busy}>
+          <IconCheck size={16} /><span>{busy ? 'Saving…' : f.status === 'published' ? 'Publish' : 'Save draft'}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
 
 export default function Media() {
   const { toast, refreshStatus } = useStudio();
   const { data, error, loading, reload } = useAdmin('/api/media');
-  const [kind, setKind] = useState('all');
+  const [params] = useSearchParams();
+  const [kind, setKind] = useState(() => (params.get('show') === 'waiting' ? 'waiting' : 'all'));
   const [q, setQ] = useState('');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -17,9 +106,11 @@ export default function Media() {
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const [copied, setCopied] = useState(null);
+  const [publishing, setPublishing] = useState(null);
   const input = useRef(null);
   const media = data?.media || [];
-  const list = useMemo(() => media.filter(m => (kind === 'all' || m.kind === kind) &&
+  const waiting = media.filter(m => !live(m)).length;
+  const list = useMemo(() => media.filter(m => (kind === 'all' || (kind === 'waiting' ? !live(m) : m.kind === kind)) &&
     (!q || `${m.title} ${m.category || ''} ${m.description || ''}`.toLowerCase().includes(q.toLowerCase()))), [media, kind, q]);
   const totalSize = media.reduce((n, m) => n + (m.size || 0), 0);
 
@@ -40,7 +131,7 @@ export default function Media() {
     try {
       await uploadAny(file, { title: meta.title.trim(), category: meta.category.trim(), description: meta.description.trim() }, setProgress);
       cancel();
-      toast('File uploaded.');
+      toast('File uploaded. Click “Show on website” on it to put it on the site.');
       reload(); refreshStatus();
     } catch (err) { setProgress(''); toast(err.message, 'error'); }
     finally { setBusy(false); }
@@ -112,7 +203,8 @@ export default function Media() {
           <Tabs label="File type" value={kind} onChange={setKind} items={[
             { id: 'all', label: 'All', count: media.length },
             { id: 'image', label: 'Images', count: media.filter(m => m.kind === 'image').length },
-            { id: 'pdf', label: 'PDFs', count: media.filter(m => m.kind === 'pdf').length }
+            { id: 'pdf', label: 'PDFs', count: media.filter(m => m.kind === 'pdf').length },
+            { id: 'waiting', label: 'Not on the website', count: waiting }
           ]} />
           <div className="sp-toolbar-right"><SearchBox value={q} onChange={setQ} placeholder="Search files…" label="Search files" /></div>
         </div>
@@ -139,6 +231,23 @@ export default function Media() {
                   {m.pages ? ` · ${m.pages} pages` : ''}
                 </span>
                 <span className="sp-media-meta">{m.category ? <span className="sp-chip">{m.category}</span> : null}{m.createdAt && <span>{relTime(m.createdAt)}</span>}</span>
+                {live(m) ? (
+                  <a className="sp-media-where is-live" href={publicHref(m.usedIn)} target="_blank" rel="noopener" data-media-state="live">
+                    <IconCheck size={13} /><span>On the website: {m.usedIn.title}</span>
+                  </a>
+                ) : m.usedIn && m.usedIn.type === 'post' && m.usedIn.id !== `gal-${m.id}` ? (
+                  <Link className="sp-media-where is-draft" to={`/admin/posts/${m.usedIn.id}`} data-media-state="draft">
+                    <span>In a hidden {m.usedIn.status} post: {m.usedIn.title}. Open it to publish.</span>
+                  </Link>
+                ) : m.usedIn && m.usedIn.type === 'book' && m.usedIn.id !== `bk-${m.id}` ? (
+                  <Link className="sp-media-where is-draft" to="/admin/books" data-media-state="draft">
+                    <span>In a hidden book: {m.usedIn.title}. Publish it under Books.</span>
+                  </Link>
+                ) : (
+                  <button type="button" className="sp-btn sp-btn-primary sp-btn-sm sp-media-publish" data-publish-media={m.id} onClick={() => setPublishing(m)}>
+                    <IconUpload size={14} /><span>{m.usedIn ? 'Hidden draft: publish' : 'Show on website'}</span>
+                  </button>
+                )}
                 <div className="sp-media-actions">
                   <button type="button" className={`sp-btn sp-btn-soft sp-btn-sm${copied === m.id ? ' is-done' : ''}`} onClick={() => copy(m)}>
                     {copied === m.id ? <IconCheck size={14} /> : <IconCopy size={14} />}<span>{copied === m.id ? 'Copied' : 'Copy link'}</span>
@@ -151,6 +260,12 @@ export default function Media() {
           ))}
         </div>
       </div>
+
+      <StudioDialog id="publishDialog" open={Boolean(publishing)} onClose={() => setPublishing(null)}
+        title={publishing?.kind === 'pdf' ? 'Put this PDF on the website as a book' : 'Put this photo in the Gallery'}
+        lead={publishing?.kind === 'pdf' ? 'Visitors can read it with the 3D page-turning reader.' : 'Visitors see it in the Gallery and can open it full size.'}>
+        {publishing && <PublishForm file={publishing} onCancel={() => setPublishing(null)} onDone={() => { setPublishing(null); reload(); refreshStatus(); }} />}
+      </StudioDialog>
     </section>
   );
 }

@@ -179,6 +179,7 @@ export default function Dashboard() {
 
   const todo = [
     [newCount, 'enquiry waiting for a reply', 'enquiries waiting for a reply', '/admin/inbox', IconInbox, 'gold'],
+    [media.filter(m => m.usedIn !== undefined && m.usedIn?.status !== 'published').length, 'uploaded file not on the website yet', 'uploaded files not on the website yet', '/admin/media?show=waiting', IconUpload, 'gold'],
     [drafts, 'draft not yet published', 'drafts not yet published', '/admin/posts?status=draft', IconPen, ''],
     [posts.filter(p => !p.image && !p.video).length, 'post without a cover image', 'posts without a cover image', '/admin/posts', IconImage, ''],
     [posts.filter(p => !String(p.excerpt || '').trim()).length, 'post without a short summary', 'posts without a short summary', '/admin/posts', IconFile, ''],

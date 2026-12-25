@@ -7,13 +7,51 @@
  *            cover        optional JPEG/PNG cover thumbnail for a PDF
  *            title, category, description, author, pages, width, height
  *   PATCH  /api/media?id=..              admin: JSON { title, category, description, author, status, coverUrl }
+ *   PUT    /api/media?id=..              admin: put the file on the website
+ *            JSON { target: 'gallery' | 'book', title, category, excerpt, status }
+ *            an image becomes a Gallery item, a PDF a book with the 3D reader;
+ *            publishing again updates the same item instead of adding another
+ *
+ * Every listed file carries usedIn: the post or book that shows it (or null),
+ * so the admin can tell what is on the website and what is not.
  *   DELETE /api/media?id=..              admin: removes the file(s) from R2 too
  *
  * Files are served publicly from /media/<key> (functions/media/[[path]].js).
  */
 import { route, json, readJson, HttpError, newId, nowIso, clampInt } from '../../lib/http.js';
 import { requireAdmin } from '../../lib/auth.js';
-import { mediaFromRow, str } from '../../lib/models.js';
+import { mediaFromRow, contentFromRow, bookFromRow, slugify, str } from '../../lib/models.js';
+import { section } from '../../shared/registry.js';
+
+// Where a file is used: a post that shows it (as its image or inside its text) or a
+// book that uses it as cover or PDF. Published uses come first. Links may be stored
+// as /media/... or as a full address, so match by containment.
+const USAGE = `
+  (SELECT json_object('type', 'post', 'id', c.id, 'title', c.title, 'status', c.status,
+                      'section', c.section, 'category', c.category, 'slug', c.slug)
+     FROM content_items c WHERE instr(c.image, m.url) > 0 OR instr(c.body, m.url) > 0
+     ORDER BY c.status = 'published' DESC, c.updated_at DESC LIMIT 1) AS used_post,
+  (SELECT json_object('type', 'book', 'id', b.id, 'title', b.title, 'status', b.status, 'slug', b.slug)
+     FROM books b WHERE instr(b.cover, m.url) > 0 OR instr(b.pdf_url, m.url) > 0
+     ORDER BY b.status = 'published' DESC, b.updated_at DESC LIMIT 1) AS used_book`;
+
+const withUsage = row => {
+  const parse = v => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
+  const post = parse(row.used_post);
+  const book = parse(row.used_book);
+  // A published use wins; otherwise any draft or scheduled use
+  const usedIn = [post, book].filter(Boolean).sort((a, b) => (b.status === 'published') - (a.status === 'published'))[0] || null;
+  return { ...mediaFromRow(row), usedIn };
+};
+
+const GALLERY = section('gallery');
+const today = () => nowIso().slice(0, 10);
+
+/** A slug not yet taken in the given scope; falls back to adding part of the file id. */
+async function freeSlug(db, base, taken, id) {
+  const slug = base || 'upload';
+  return (await taken(slug)) ? `${slug}-${id.slice(-6).toLowerCase()}` : slug;
+}
 
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
 const MAX_IMAGE = 10 * 1024 * 1024;
@@ -57,10 +95,10 @@ export const onRequest = route({
     await requireAdmin(ctx);
     const kind = new URL(ctx.request.url).searchParams.get('kind');
     const stmt = kind === 'image' || kind === 'pdf'
-      ? ctx.env.DB.prepare('SELECT * FROM media WHERE kind = ?1 ORDER BY created_at DESC').bind(kind)
-      : ctx.env.DB.prepare('SELECT * FROM media ORDER BY created_at DESC');
+      ? ctx.env.DB.prepare(`SELECT m.*, ${USAGE} FROM media m WHERE m.kind = ?1 ORDER BY m.created_at DESC`).bind(kind)
+      : ctx.env.DB.prepare(`SELECT m.*, ${USAGE} FROM media m ORDER BY m.created_at DESC`);
     const { results } = await stmt.all();
-    return json({ media: results.map(mediaFromRow) });
+    return json({ media: results.map(withUsage) });
   },
 
   async POST(ctx) {
@@ -139,6 +177,59 @@ export const onRequest = route({
     ).first();
     if (!row) throw new HttpError(404, 'File not found.');
     return json({ media: mediaFromRow(row) });
+  },
+
+  async PUT(ctx) {
+    await requireAdmin(ctx);
+    const db = ctx.env.DB;
+    const id = new URL(ctx.request.url).searchParams.get('id');
+    if (!id) throw new HttpError(400, 'Give the file id.');
+    const m = await db.prepare('SELECT * FROM media WHERE id = ?1').bind(id).first();
+    if (!m) throw new HttpError(404, 'File not found.');
+    const b = await readJson(ctx.request, 16 * 1024);
+    const target = m.kind === 'pdf' ? 'book' : 'gallery';
+    if (b.target && b.target !== target) {
+      throw new HttpError(400, m.kind === 'pdf' ? 'A PDF goes on the website as a book.' : 'An image goes on the website in the Gallery.');
+    }
+    const title = str(b.title, 300) || m.title || m.filename;
+    if (!title) throw new HttpError(400, 'Give a title.');
+    const status = b.status === 'draft' ? 'draft' : 'published';
+    const excerpt = str(b.excerpt, target === 'book' ? 5000 : 1000);
+    const now = nowIso();
+
+    if (target === 'gallery') {
+      const category = slugify(b.category) || GALLERY.categories[0].id;
+      if (!GALLERY.categories.some(c => c.id === category)) throw new HttpError(400, 'Choose one of the gallery categories.');
+      const itemId = `gal-${m.id}`;
+      const slug = await freeSlug(db, slugify(str(b.slug, 120) || title), async s =>
+        !!(await db.prepare('SELECT 1 FROM content_items WHERE section = ?1 AND category = ?2 AND slug = ?3 AND id != ?4')
+          .bind('gallery', category, s, itemId).first()), m.id);
+      const row = await db.prepare(
+        `INSERT INTO content_items (id, section, category, slug, title, excerpt, image, tags, date, status, created_at, updated_at)
+         VALUES (?1, 'gallery', ?2, ?3, ?4, ?5, ?6, '[]', ?7, ?8, ?9, ?9)
+         ON CONFLICT(id) DO UPDATE SET category = excluded.category, slug = excluded.slug, title = excluded.title,
+           excerpt = excluded.excerpt, image = excluded.image, status = excluded.status, updated_at = excluded.updated_at
+         RETURNING *`
+      ).bind(itemId, category, slug, title, excerpt, m.url, (m.created_at || now).slice(0, 10) || today(), status, now).first();
+      const item = contentFromRow(row, { withBody: false });
+      return json({ target, item, href: '/gallery' });
+    }
+
+    const bookId = `bk-${m.id}`;
+    const slug = await freeSlug(db, slugify(str(b.slug, 120) || title), async s =>
+      !!(await db.prepare('SELECT 1 FROM books WHERE slug = ?1 AND id != ?2').bind(s, bookId).first()), m.id);
+    const order = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) + 1 AS n FROM books').first();
+    const row = await db.prepare(
+      `INSERT INTO books (id, slug, title, subtitle, category, pages, cover, pdf_url, synopsis, status, sort_order, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12)
+       ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, title = excluded.title, subtitle = excluded.subtitle,
+         synopsis = excluded.synopsis, cover = CASE WHEN books.cover = '' THEN excluded.cover ELSE books.cover END,
+         pdf_url = excluded.pdf_url, status = excluded.status, updated_at = excluded.updated_at
+       RETURNING *`
+    ).bind(bookId, slug, title, str(b.subtitle, 500), str(b.category, 120), m.pages ? String(m.pages) : '',
+      m.cover_url || '', m.url, excerpt, status, order?.n || 1, now).first();
+    const book = bookFromRow(row);
+    return json({ target, book, href: `/books/${encodeURIComponent(book.slug)}`, reader: `/read/${encodeURIComponent(book.slug)}` });
   },
 
   async DELETE(ctx) {

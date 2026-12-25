@@ -2216,3 +2216,49 @@ body.admin-body .db-stats .st-stat-go { position: absolute; top: 1.1rem; right: 
   .db-skeleton { animation: none; }
 }
 .db-chart-summary { gap: 1rem 2rem; } .db-chart-summary > div { flex: 0 1 auto; min-width: 120px; } @media (max-width: 760px) { .db-chart-summary > div { flex: 1 1 0; } }
+
+/* ---------------------------------------------------------------- media: on the website or not */
+.sp-media-where {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.sp-media-where span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sp-media-where svg { flex: none; margin-top: 0.1rem; }
+.sp-media-where.is-live { background: var(--st-ok-bg); color: var(--st-ok); }
+.sp-media-where.is-draft { background: var(--st-warn-bg); color: var(--st-warn); }
+.sp-media-where:hover { text-decoration: underline; }
+.sp-media-publish { width: 100%; justify-content: center; margin-top: 0.45rem; background: var(--st-gold); border-color: var(--st-gold); }
+.sp-media-publish:hover { background: var(--st-gold-ink); border-color: var(--st-gold-ink); }
+
+/* ---------------------------------------------------------------- media: publish form */
+.sp-dialog-body.sp-publish { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+.sp-publish-preview { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.sp-publish-preview img, .sp-publish-preview > svg {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid var(--st-line);
+  border-radius: 12px;
+  background: var(--st-bg);
+}
+.sp-publish-preview > svg { height: 160px; padding: 2.5rem; color: var(--st-muted); }
+.sp-publish-preview small { color: var(--st-muted); font-size: 0.75rem; }
+.sp-publish-fields { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.sp-publish-fields .sp-field { margin: 0; }
+.sp-seg { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--st-line); border-radius: 10px; background: var(--st-bg); }
+.sp-seg label { display: inline-flex; align-items: center; padding: 0.45rem 0.85rem; border-radius: 8px; color: var(--st-text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.sp-seg label.is-on { background: var(--st-surface); color: var(--st-ink); box-shadow: var(--st-shadow); }
+.sp-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.sp-seg label:focus-within { outline: 2px solid var(--st-gold); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .sp-dialog-body.sp-publish { grid-template-columns: minmax(0, 1fr); }
+  .sp-publish-preview img { max-height: 180px; }
+}
